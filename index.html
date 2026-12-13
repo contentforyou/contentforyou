@@ -934,10 +934,11 @@ html .hero h1 .ln>span{text-wrap:balance}
       <form class="form hud" id="form" novalidate>
         <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" aria-describedby="e-name"><p class="err" id="e-name"></p></div>
         <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email"><p class="err" id="e-email"></p></div>
-        <div class="field"><label for="f-need">What do you need?</label>
-          <select id="f-need" name="need">
-            <option>Film</option><option>Short film</option><option>Series</option><option>Commercial</option><option>Social pack</option><option>Animation</option><option>Music video</option><option>Brand story package</option><option>Portfolio</option><option>Website</option><option>Social media management</option><option>Other</option>
-          </select></div>
+        <div class="field"><label for="f-phone">Phone / WhatsApp number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Please include your country code" aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
+        <div class="field"><label for="f-need">How may we help you?</label>
+          <select id="f-need" name="need" aria-describedby="e-need">
+            <option value="" disabled selected>Please select a service</option><option>Film</option><option>Short film</option><option>Series</option><option>Commercial</option><option>Social pack</option><option>Animation</option><option>Music video</option><option>Brand story package</option><option>Portfolio</option><option>Website</option><option>Social media management</option><option>Other</option>
+          </select><p class="err" id="e-need"></p></div>
         <div class="field"><label for="f-line">Your first line</label><textarea id="f-line" name="line" placeholder="Tell us the idea in a sentence."></textarea></div>
         <div class="field">
           <label class="consent" for="f-consent"><input id="f-consent" name="consent" type="checkbox" aria-describedby="e-consent"><span id="consentTxt">I agree that Content For You may use these details to reply to my brief.</span></label>
@@ -951,7 +952,7 @@ html .hero h1 .ln>span{text-wrap:balance}
           <pre id="briefTxt"></pre>
           <div class="row"><button class="btn ghost sm" id="copyBtn" type="button">Copy brief</button><span id="copyMsg" role="status" aria-live="polite"></span></div>
         </div>
-        <p class="thanks" id="thanks" role="status">Thanks. We have your line and will reply by email.</p>
+        <p class="thanks" id="thanks" role="status">Thank you. We have your brief and will be in touch soon by email or WhatsApp.</p>
       </form>
     </div>
   </div>
@@ -1467,15 +1468,18 @@ window.CFY = {
   function fail(id, msg, input) { $('#' + id).textContent = msg; if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false'); return !!msg; }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var name = $('#f-name'), email = $('#f-email'), consent = $('#f-consent'), first = null;
+    var name = $('#f-name'), email = $('#f-email'), phone = $('#f-phone'), need = $('#f-need'), consent = $('#f-consent'), first = null;
+    var digits = phone.value.replace(/[\s().-]/g, '');
     $('#e-form').textContent = ''; $('#brief').classList.remove('show'); $('#thanks').classList.remove('show');
     var bad = [
-      fail('e-name', name.value.trim() ? '' : 'Enter your name.', name) && name,
-      fail('e-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? '' : 'Enter a valid email address, like name@company.com.', email) && email,
-      fail('e-consent', consent.checked ? '' : 'Tick the box so we can reply to you.', consent) && consent
+      fail('e-name', name.value.trim() ? '' : 'Please enter your name.', name) && name,
+      fail('e-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? '' : 'Please enter a valid email address, like name@company.com.', email) && email,
+      fail('e-phone', !phone.value.trim() ? 'Please enter your phone or WhatsApp number.' : (/^\+?\d{7,15}$/.test(digits) ? '' : 'Please check the number. Use digits only, with your country code, like +61.'), phone) && phone,
+      fail('e-need', need.value ? '' : 'Please select a service.', need) && need,
+      fail('e-consent', consent.checked ? '' : 'Please tick the box so we can reply to you.', consent) && consent
     ].filter(Boolean);
     if (bad.length) { bad[0].focus(); return; }
-    var data = { name: name.value.trim(), email: email.value.trim(), need: $('#f-need').value, line: $('#f-line').value.trim(), _subject: 'New brief from ' + name.value.trim() + ' (Content For You website)', _template: 'table' };
+    var data = { name: name.value.trim(), email: email.value.trim(), phone: phone.value.trim(), need: need.value, line: $('#f-line').value.trim(), _subject: 'New brief from ' + name.value.trim() + ' (Content For You website)', _template: 'table' };
     if (CFG.endpoint) {
       fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json().catch(function () { return {}; }); })
@@ -1483,7 +1487,7 @@ window.CFY = {
         .catch(function () { $('#e-form').textContent = 'The brief did not send. Check your connection and try again, or email ' + C.email + '.'; });
     } else {
       $('#briefTo').textContent = C.email;
-      $('#briefTxt').textContent = 'Name: ' + data.name + '\nEmail: ' + data.email + '\nNeed: ' + data.need + '\nFirst line: ' + (data.line || '(none yet)');
+      $('#briefTxt').textContent = 'Name: ' + data.name + '\nEmail: ' + data.email + '\nPhone: ' + data.phone + '\nService: ' + data.need + '\nFirst line: ' + (data.line || '(none yet)');
       $('#brief').classList.add('show');
     }
   });
