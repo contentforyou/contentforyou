@@ -605,6 +605,13 @@ body{line-height:1.618}
   .clock .city{grid-column:1;grid-row:1}.clock .st{grid-column:1;grid-row:2}
   .clock .time{grid-column:2;grid-row:1 / span 2;font-size:30px}
 }
+/* small laptops and tablets held sideways: icon-only theme button so the nav stays on one line */
+@media (min-width:901px) and (max-width:1180px){.hdr .tbtn .t-lbl{display:none}.hdr .tbtn{padding:0;width:44px;min-width:44px;min-height:44px;justify-content:center}}
+@media (max-width:560px){.lane{margin-inline:-1rem;padding-inline:1rem}}
+/* very small phones: the MOST POPULAR tag sits above the title instead of over it */
+@media (max-width:480px){.pk .tag{position:static;justify-self:start;order:-1}}
+/* phones held sideways: the work film fits the short screen */
+@media (orientation:landscape) and (max-height:500px){.monitor{max-width:max(160px,calc((100svh - 90px) * 9 / 16))}}
 </style>
 </head>
 <body>
