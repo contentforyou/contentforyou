@@ -1472,12 +1472,15 @@ window.CFY = {
       });
       f.appendChild(r); box.appendChild(f);
     }
-    /* floating WhatsApp button on every screen, hidden while the contact section is in view */
+    /* floating WhatsApp button, hidden while the intro film (it would cover the film buttons) or the contact section is in view */
     if (wa) {
       var fl = out(el('a', 'wa-float')); fl.href = wa; fl.setAttribute('aria-label', 'Chat with us on WhatsApp'); fl.title = 'Chat on WhatsApp';
       fl.innerHTML = brand('whatsapp'); document.body.appendChild(fl);
-      var cs = $('#contact');
-      if (cs && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { fl.classList.toggle('away', es[0].isIntersecting); }, { threshold: 0.15 }).observe(cs);
+      var cs = $('#contact'), hs = $('#home'), io = 'IntersectionObserver' in window, inC = false, inH = io && !!hs;
+      var upd = function () { fl.classList.toggle('away', inC || inH); };
+      if (io && cs) new IntersectionObserver(function (es) { inC = es[0].isIntersecting; upd(); }, { threshold: 0.15 }).observe(cs);
+      if (io && hs) new IntersectionObserver(function (es) { inH = es[0].intersectionRatio > 0.35; upd(); }, { threshold: [0, 0.35, 1] }).observe(hs);
+      upd();
     }
   })();
 
