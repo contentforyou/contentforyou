@@ -922,10 +922,10 @@ body{line-height:1.618}
    ===================================================================== */
 window.CFY = {
   draft: true,           // true shows the dashed "sample" notes. Set to false at launch.
-  endpoint: '',          // paste a Formspree or Tally form URL here to make the form send
+  endpoint: 'https://formsubmit.co/ajax/publicmail441@gmail.com', // form briefs are emailed here (FormSubmit)
   privacyUrl: 'privacy.html', // the privacy policy page; the form's consent text links to it
   contact: {
-    email: 'hello@contentforyou.com',
+    email: 'publicmail441@gmail.com',
     whatsapp: '+94 77 123 4567', whatsappUrl: 'https://wa.me/94771234567',
     booking: 'cal.com/contentforyou', bookingUrl: 'https://cal.com/contentforyou',
     social: [
@@ -1364,10 +1364,11 @@ window.CFY = {
       fail('e-consent', consent.checked ? '' : 'Tick the box so we can reply to you.', consent) && consent
     ].filter(Boolean);
     if (bad.length) { bad[0].focus(); return; }
-    var data = { name: name.value.trim(), email: email.value.trim(), need: $('#f-need').value, line: $('#f-line').value.trim() };
+    var data = { name: name.value.trim(), email: email.value.trim(), need: $('#f-need').value, line: $('#f-line').value.trim(), _subject: 'New brief from ' + name.value.trim() + ' (Content For You website)', _template: 'table' };
     if (CFG.endpoint) {
       fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
-        .then(function (r) { if (!r.ok) throw new Error('bad'); form.reset(); $('#thanks').classList.add('show'); })
+        .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json().catch(function () { return {}; }); })
+        .then(function (j) { if (j && (j.success === false || j.success === 'false')) throw new Error('bad'); form.reset(); $('#thanks').classList.add('show'); })
         .catch(function () { $('#e-form').textContent = 'The brief did not send. Check your connection and try again, or email ' + C.email + '.'; });
     } else {
       $('#briefTo').textContent = C.email;
