@@ -113,6 +113,10 @@ nav.main a[aria-current="true"]{color:var(--text);border-bottom-color:var(--spar
   .tbtn{padding:0 .75rem}
 }
 .btn.sm{white-space:nowrap}
+nav.main a.nav-portal{display:inline-flex;align-items:center;gap:.4rem;padding-left:1.75rem;border-left:1px solid var(--line)}
+nav.main a.nav-portal::before{content:"";width:.95em;height:.95em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/contain no-repeat}
+.hdr:not(.solid) nav.main a.nav-portal{border-left-color:rgba(244,243,248,.35)}
+@media (min-width:901px) and (max-width:1100px){nav.main{gap:1.1rem}nav.main a.nav-portal{padding-left:1.1rem}}
 @media (max-width:420px){.hdr .wrap{gap:.5rem}.acts{gap:.4rem}.btn.sm{padding:0 .7rem;font-size:.82rem}.tbtn{padding:0 .6rem;min-width:44px;justify-content:center}.logo img{height:22px}}
 
 /* ---------- hero: the intro film, full screen ---------- */
@@ -726,6 +730,7 @@ html .hero h1 .ln>span{text-wrap:balance}
       <a href="#process">Process</a>
       <a href="#studio">Studio</a>
       <a href="#pricing">Pricing</a>
+      <a class="nav-portal" href="portal/">Client portal</a>
     </nav>
     <div class="acts">
       <button class="tbtn" id="themeBtn" type="button">
@@ -739,7 +744,7 @@ html .hero h1 .ln>span{text-wrap:balance}
   </div>
 </header>
 <div class="menu" id="menu">
-  <a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#studio">Studio</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a>
+  <a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#studio">Studio</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a><a href="portal/">Client portal</a>
 </div>
 
 <main>
@@ -984,7 +989,7 @@ html .hero h1 .ln>span{text-wrap:balance}
   <div class="wrap">
     <img src="assets/cfy-icon.png" alt="">
     <span>All characters and brands shown are AI-generated. © Content For You</span>
-    <nav class="legal" aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="cookies.html">Cookies</a><a href="legal.html">Legal notice</a></nav>
+    <nav class="legal" aria-label="Legal"><a href="portal/">Client portal</a><a href="privacy.html">Privacy policy</a><a href="cookies.html">Cookies</a><a href="legal.html">Legal notice</a></nav>
   </div>
 </footer>
 
