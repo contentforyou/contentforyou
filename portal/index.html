@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Client portal · Content For You</title>
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* Content For You client portal. Same tokens as the main site. */
+:root{--ink:#15131F;--spark:#E8461E;--dot:#FF4D2E;--bg:#F4F3F8;--card:#FFFFFF;--text:#15131F;--muted:#4F4B60;--line:rgba(21,19,31,.12);--line-2:rgba(21,19,31,.3);--label:#B83211;
+  --display:'Space Grotesk','Inter',system-ui,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --soft:0 30px 80px -44px rgba(21,19,31,.35)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--body)}
+a{color:var(--label)}a:hover{color:var(--text)}
+:focus-visible{outline:3px solid var(--label);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.hdr{background:var(--card);box-shadow:0 10px 40px -28px rgba(21,19,31,.35)}
+.hdr.adm{background:var(--ink);color:#F4F3F8}
+.hdr .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.brand img{height:26px;width:auto;display:block}
+.tag{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--label);border-left:1px solid var(--line-2);padding-left:14px}
+.hdr.adm .tag{color:#FFB8A3;border-color:rgba(244,243,248,.3)}
+.who{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.hdr.adm .who{color:#C9C5D8}
+.btn{font:600 15px/1 var(--body);min-height:48px;padding:0 22px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;text-decoration:none}
+.btn.pri{background:var(--spark);color:var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.out{background:var(--card);color:var(--ink);border:1px solid var(--line-2)}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.hdr.adm .btn.out{background:transparent;color:#F4F3F8;border-color:rgba(244,243,248,.4)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--soft);padding:28px}
+.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--label)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;margin:0}
+.lbl{font-size:14px;font-weight:600}
+.fld{width:100%;font:400 15px/1.5 var(--body);min-height:48px;padding:11px 14px;border:1px solid rgba(21,19,31,.2);border-radius:14px;background:var(--bg);color:var(--text)}
+textarea.fld{resize:vertical}
+.pill{display:inline-flex;font:600 12px/1 var(--body);border-radius:999px;padding:6px 10px}
+.st-review{background:#FFE4DA;color:#8A2A0E}.st-approved{background:#DCEFE3;color:#1C5B33}.st-changes{background:#E4E6F7;color:#2B3279}.st-meeting{background:#FFF1C9;color:#6B4E00}
+.err{color:#B3261E;font-size:14px;margin:0}
+.ok{background:#DCEFE3;color:#1C5B33;border-radius:18px;padding:16px 20px;font-weight:600}
+.muted{color:var(--muted)}
+/* sign in */
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;gap:24px}
+.login img{height:30px}
+.login form{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
+.gbtn{min-height:52px;border:1px solid var(--line-2);background:var(--card);color:var(--ink)}
+/* client */
+.main{padding-top:36px;padding-bottom:64px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.plist{flex:1 1 250px;max-width:300px;display:flex;flex-direction:column;gap:10px}
+.plist h2,.sec-h{font:700 15px/1.2 var(--display);letter-spacing:.02em;color:var(--muted);text-transform:uppercase}
+.pbtn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border-radius:18px;padding:16px;display:block}
+.pbtn[aria-current="true"]{box-shadow:0 0 0 2px var(--spark)}
+.pbtn b{display:block;font:700 16px/1.3 var(--display);margin-bottom:8px}
+.pview{flex:999 1 560px;min-width:0;display:flex;flex-wrap:wrap;gap:32px}
+.player{flex:0 1 340px;min-width:240px}
+.player.wide{flex:1 1 100%}
+.frame{position:relative;width:100%;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:var(--ink)}
+.player.wide .frame{aspect-ratio:16/9}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.side{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.panel{background:var(--bg);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.panel .fld{background:var(--card)}
+.row2{display:flex;flex-wrap:wrap;gap:12px}.row2>div{flex:1 1 160px;display:flex;flex-direction:column;gap:6px}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.hist li{display:flex;gap:14px}.hist time{flex:0 0 104px;font:500 12px/1.6 var(--mono);color:var(--muted);text-transform:uppercase}
+.empty{flex:1 1 100%;text-align:center;padding:48px 20px}
+/* admin */
+.amain{padding-top:36px;padding-bottom:64px;display:flex;flex-direction:column;gap:28px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid2 .full{grid-column:1/-1}
+.grid2>div{display:flex;flex-direction:column;gap:6px}
+.drop{display:flex;align-items:center;gap:14px;border:2px dashed rgba(21,19,31,.25);border-radius:16px;padding:18px;cursor:pointer}
+.drop svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--label);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vis{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.steps{list-style:none;margin:0;padding:16px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px}
+.steps li{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.steps i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps li.on{color:var(--text)}.steps li.on i{background:#FFE4DA;color:#8A2A0E;border-color:transparent}
+.steps li.done{color:var(--text)}.steps li.done i{background:#DCEFE3;color:#1C5B33;border-color:transparent}
+.prev{max-width:240px}
+.prev canvas{width:100%;border-radius:14px;background:var(--ink);display:block}
+.tw{overflow-x:auto}
+.t{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;font-size:14px}
+.t th,.t td{text-align:left;padding:14px 12px;border-bottom:1px solid rgba(21,19,31,.1);vertical-align:middle}
+.t thead th{font:500 11px/1.2 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.t tbody tr:last-child>*{border-bottom:0}
+.t small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+@media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.card{padding:20px}.plist{max-width:none}}
+</style>
+</head>
+<body>
+
+<!-- Sign in -->
+<div id="vLogin" class="login" hidden>
+  <a href="../"><img src="../assets/cfy-logo-dark.png" alt="Content For You"></a>
+  <form class="card" onsubmit="return false">
+    <div>
+      <div class="eyebrow">Client portal</div>
+      <h1 style="margin:10px 0 6px;font-size:30px;line-height:1.1">Sign in to see your videos</h1>
+      <p class="muted" style="margin:0;font-size:15px">Sign in with the Gmail or Google account we sent your draft to.</p>
+    </div>
+    <button type="button" class="btn gbtn" id="gSign">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;stroke:none"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.6z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.8 9.4 6 12 6z" fill="#EA4335"/></svg>
+      Sign in with Google
+    </button>
+    <p class="err" id="loginErr" role="alert"></p>
+    <p class="muted" style="margin:4px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px">Only the email we shared your draft with can see it. Wrong account? Sign in again and choose the right one.</p>
+  </form>
+  <a href="../" class="muted" style="font-size:14px">Back to contentforyou.com.au</a>
+</div>
+
+<!-- Signed in -->
+<div id="vApp" hidden>
+  <header class="hdr" id="hdr">
+    <div class="wrap">
+      <a class="brand" href="./"><img id="logo" src="../assets/cfy-logo-dark.png" alt="Content For You"><span class="tag" id="hdrTag">Client portal</span></a>
+      <div class="who"><span id="whoEmail"></span><button type="button" class="btn out sm" id="toggleAdmin" hidden>Client view</button><button type="button" class="btn out sm" id="signOut">Sign out</button></div>
+    </div>
+  </header>
+
+  <!-- client view -->
+  <main class="wrap main" id="vClient" hidden>
+    <nav class="plist" aria-label="Your projects"><h2>Your projects</h2><div id="plist" style="display:flex;flex-direction:column;gap:10px"></div></nav>
+    <section class="card pview" id="pview" aria-live="polite"></section>
+  </main>
+
+  <!-- admin view -->
+  <main class="wrap amain" id="vAdmin" hidden>
+    <section class="card" style="display:flex;flex-direction:column;gap:20px">
+      <div>
+        <h1 style="font-size:28px;line-height:1.1;margin-bottom:6px">Send a new draft</h1>
+        <p class="muted" style="margin:0;font-size:15px">The video gets the client's name, email and date burned in, is saved at 720p to Google Drive, and is shared with that email only. Viewers can't download it. Keep this tab open while it works.</p>
+      </div>
+      <form id="upForm" style="display:flex;flex-wrap:wrap;gap:28px" novalidate>
+        <div class="grid2" style="flex:999 1 480px;min-width:0">
+          <div><label class="lbl" for="aName">Client name</label><input class="fld" id="aName" autocomplete="off" required></div>
+          <div><label class="lbl" for="aEmail">Client's Google email</label><input class="fld" id="aEmail" type="email" autocomplete="off" list="knownEmails" required><datalist id="knownEmails"></datalist></div>
+          <div><label class="lbl" for="aTitle">Project</label><input class="fld" id="aTitle" autocomplete="off" list="knownTitles" required><datalist id="knownTitles"></datalist></div>
+          <div><label class="lbl" for="aDraft">Draft number</label><input class="fld" id="aDraft" type="number" min="1" value="1" required></div>
+          <div class="full">
+            <span class="lbl">Video file</span>
+            <label class="drop" for="aFile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+              <span id="fileTxt"><strong>Choose a video</strong><br><span class="muted" style="font-size:13px">MP4 or MOV. The finished file stays with you; only the preview is uploaded.</span></span>
+            </label>
+            <input class="vis" id="aFile" type="file" accept="video/*">
+          </div>
+          <div class="full" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px">
+            <button type="submit" class="btn pri" id="sendBtn">Watermark and send to client</button>
+            <span class="muted" style="font-size:13px">The client gets an email from Google Drive with a link to this portal.</span>
+          </div>
+          <p class="err full" id="upErr" role="alert"></p>
+          <div class="ok full" id="upOk" role="status" hidden></div>
+        </div>
+        <div class="prev" style="flex:1 1 200px;display:flex;flex-direction:column;gap:8px">
+          <span class="lbl">Watermark preview</span>
+          <canvas id="prevCanvas" width="360" height="640" aria-label="Watermark preview"></canvas>
+        </div>
+      </form>
+      <ol class="steps" id="steps">
+        <li data-s="token"><i>1</i>Google Drive access</li>
+        <li data-s="mark"><i>2</i><span>Watermark</span></li>
+        <li data-s="upload"><i>3</i><span>Upload to Google Drive</span></li>
+        <li data-s="share"><i>4</i>Share with the client</li>
+        <li data-s="save"><i>5</i>Add to the portal</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2 style="font-size:22px;margin-bottom:14px">Projects</h2>
+      <div class="tw"><table class="t">
+        <thead><tr><th scope="col" style="width:24%">Client</th><th scope="col" style="width:24%">Project</th><th scope="col" style="width:8%">Draft</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:14%">Updated</th><th scope="col" style="width:10%"><span class="vis">Open</span></th></tr></thead>
+        <tbody id="ptable"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+/* ---------- settings: public values, safe to be in the page ---------- */
+const SUPABASE_URL = 'https://hmzsvrczdeinjofgkflf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_fgGO8Juww-uWRsqzeZf84g_NJgOXafr';
+const GOOGLE_CLIENT_ID = '233182924042-rtdmnscrurnjgau86qhqtpmfcpsktdoq.apps.googleusercontent.com';
+const ADMIN_EMAIL = 'publicmail441@gmail.com';
+const NOTIFY_URL = 'https://formsubmit.co/ajax/publicmail441@gmail.com'; // emails the studio when a client acts
+const DRIVE_FOLDER = 'Content For You portal';
+const PORTAL_URL = 'https://contentforyou.com.au/portal/';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STATUS = { review: 'Waiting for your review', approved: 'Approved', changes: 'Changes requested', meeting: 'Meeting requested' };
+const STATUS_ADMIN = { review: 'Waiting for review', approved: 'Approved', changes: 'Changes requested', meeting: 'Meeting requested' };
+const fmtDate = (d) => new Date(d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtStamp = (d) => new Date(d).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+let user = null, projects = [], current = null, panel = '', sent = '', adminMode = false;
+
+/* ---------- sign in ---------- */
+$('#gSign').addEventListener('click', async () => {
+  $('#loginErr').textContent = '';
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: PORTAL_URL, queryParams: { prompt: 'select_account' } } });
+  if (error) $('#loginErr').textContent = 'Sign-in did not start. Please try again.';
+});
+$('#signOut').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(PORTAL_URL); });
+$('#toggleAdmin').addEventListener('click', () => { adminMode = !adminMode; route(); });
+
+sb.auth.onAuthStateChange((_e, session) => { const u = session?.user || null; if ((u && u.id) !== (user && user.id)) { user = u; adminMode = isAdmin(); route(); } });
+const isAdmin = () => !!user && (user.email || '').toLowerCase() === ADMIN_EMAIL;
+
+async function route() {
+  $('#vLogin').hidden = !!user; $('#vApp').hidden = !user;
+  if (!user) return;
+  $('#whoEmail').textContent = user.email;
+  $('#toggleAdmin').hidden = !isAdmin();
+  $('#toggleAdmin').textContent = adminMode ? 'Client view' : 'Admin';
+  $('#hdr').classList.toggle('adm', adminMode);
+  $('#hdrTag').textContent = adminMode ? 'Admin' : 'Client portal';
+  $('#logo').src = adminMode ? '../assets/cfy-logo-white.png' : '../assets/cfy-logo-dark.png';
+  $('#vAdmin').hidden = !adminMode; $('#vClient').hidden = adminMode;
+  await loadProjects();
+}
+
+async function loadProjects() {
+  const { data, error } = await sb.from('projects').select('*').order('updated_at', { ascending: false });
+  projects = error ? [] : data;
+  if (adminMode) renderAdmin(); else { if (!current || !projects.find((p) => p.id === current)) current = projects[0]?.id || null; renderClient(); }
+}
+
+/* ---------- client view ---------- */
+function renderClient() {
+  $('#plist').innerHTML = projects.map((p) => `<button type="button" class="pbtn" data-id="${p.id}" aria-current="${p.id === current}"><b>${esc(p.title)}</b><span class="pill st-${p.status}">${STATUS[p.status]}</span></button>`).join('')
+    || '<p class="muted" style="margin:0">No projects yet.</p>';
+  $('#plist').querySelectorAll('.pbtn').forEach((b) => b.addEventListener('click', () => { current = b.dataset.id; panel = ''; sent = ''; renderClient(); }));
+  const p = projects.find((x) => x.id === current);
+  if (!p) {
+    $('#pview').innerHTML = `<div class="empty"><h1 style="font-size:28px;margin-bottom:8px">No videos for ${esc(user.email)} yet</h1><p class="muted" style="margin:0">When your draft is ready we share it with this email. Signed in with the wrong account? <a href="#" id="switchAcc">Sign in with another account</a>.</p></div>`;
+    $('#switchAcc').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.replace(PORTAL_URL); });
+    return;
+  }
+  renderProject(p);
+}
+
+async function renderProject(p) {
+  const dv = p.drive_file_id;
+  const done = p.status === 'approved';
+  $('#pview').innerHTML = `
+    <div class="player ${p.vertical ? '' : 'wide'}">
+      <div class="frame">${dv ? `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(dv)}/preview" title="Draft ${p.draft} of ${esc(p.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe>` : '<p class="muted" style="color:#fff;padding:20px">The video is being prepared.</p>'}</div>
+      <p class="muted" style="margin:12px 0 0;font-size:13px">Preview only, with your name on it. You get the full-quality file without the watermark after approval and payment. Video not playing? <a href="https://drive.google.com/file/d/${encodeURIComponent(dv || '')}/view" target="_blank" rel="noopener">Open it in Google Drive</a>, signed in as ${esc(user.email)}.</p>
+    </div>
+    <div class="side">
+      <div>
+        <div class="eyebrow">Draft ${p.draft} · Uploaded ${fmtDate(p.updated_at)}</div>
+        <h1 style="margin:10px 0 6px;font-size:34px;line-height:1.08">${esc(p.title)}</h1>
+        <p class="muted" style="margin:0">${done ? 'You approved this draft. We will send the invoice, and the final file once it is paid.' : 'Watch the draft, then let us know how it feels. Approve it, ask for changes, or book a short meeting with the director.'}</p>
+      </div>
+      ${isAdmin() || done ? '' : `<div class="acts">
+        <button type="button" class="btn pri" data-p="approve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Approve</button>
+        <button type="button" class="btn out" data-p="changes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Request changes</button>
+        <button type="button" class="btn out" data-p="meeting"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/></svg>Request a meeting</button>
+      </div>`}
+      <div id="panel">${panelHtml(p)}</div>
+      ${sent ? `<div class="ok" role="status">${esc(sent)}</div>` : ''}
+      <div style="border-top:1px solid var(--line);padding-top:18px"><h2 class="sec-h" style="margin-bottom:12px">History</h2><ol class="hist" id="hist"><li class="muted">Loading…</li></ol></div>
+    </div>`;
+  $('#pview').querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => { panel = b.dataset.p; sent = ''; renderProject(p); }));
+  const cancel = $('#pCancel'); if (cancel) cancel.addEventListener('click', () => { panel = ''; renderProject(p); });
+  const go = $('#pSend'); if (go) go.addEventListener('click', () => act(p));
+  const { data: ev } = await sb.from('events').select('*').eq('project_id', p.id).order('created_at', { ascending: false });
+  const h = $('#hist'); if (!h) return;
+  h.innerHTML = (ev || []).map((e) => `<li><time datetime="${e.created_at}">${fmtStamp(e.created_at)}</time><span>${evText(e)}</span></li>`).join('') || '<li class="muted">Nothing yet.</li>';
+}
+
+function evText(e) {
+  if (e.kind === 'uploaded') return esc(e.message || 'New draft uploaded');
+  if (e.kind === 'approved') return 'Draft approved';
+  if (e.kind === 'changes') return `Changes requested: “${esc(e.message)}”`;
+  if (e.kind === 'meeting') return `Meeting requested for ${esc(e.meeting_at)}${e.message ? `: “${esc(e.message)}”` : ''}`;
+  return esc(e.kind);
+}
+
+function panelHtml(p) {
+  const btns = (label) => `<p class="err" id="pErr" role="alert"></p><div class="acts"><button type="button" class="btn dark" id="pSend">${label}</button><button type="button" class="btn ghost" id="pCancel">Cancel</button></div>`;
+  if (panel === 'approve') return `<div class="panel"><h3 style="font-size:18px">Approve Draft ${p.draft}?</h3><p class="muted" style="margin:0">We'll send the invoice. Once it's paid, we send you the final file.</p>${btns('Yes, approve')}</div>`;
+  if (panel === 'changes') return `<div class="panel"><label for="chg" style="font:700 18px/1.3 var(--display)">What should we change?</label><textarea id="chg" class="fld" rows="4" maxlength="4000" placeholder="For example: make the logo bigger at the end, and use the warmer music."></textarea>${btns('Send changes')}</div>`;
+  if (panel === 'meeting') return `<div class="panel"><h3 style="font-size:18px">Request a meeting</h3><div class="row2"><div><label class="lbl" for="md">Day</label><input id="md" type="date" class="fld"></div><div><label class="lbl" for="mt">Time (your time zone)</label><input id="mt" type="time" class="fld"></div></div><label class="lbl" for="mn">What would you like to talk about? (optional)</label><textarea id="mn" class="fld" rows="2" maxlength="2000"></textarea>${btns('Send request')}</div>`;
+  return '';
+}
+
+async function act(p) {
+  const btn = $('#pSend'), err = $('#pErr');
+  let kind = 'approved', message = null, meeting = null;
+  if (panel === 'changes') { kind = 'changes'; message = $('#chg').value.trim(); if (!message) { err.textContent = 'Please describe the changes.'; return; } }
+  if (panel === 'meeting') {
+    kind = 'meeting'; const d = $('#md').value, t = $('#mt').value; message = $('#mn').value.trim() || null;
+    if (!d || !t) { err.textContent = 'Please choose a day and a time.'; return; }
+    let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    meeting = `${new Date(d + 'T00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}, ${t}${tz ? ' (' + tz + ')' : ''}`;
+  }
+  btn.disabled = true; err.textContent = '';
+  const { error } = await sb.rpc('client_action', { p_project: p.id, p_kind: kind, p_message: message, p_meeting_at: meeting });
+  if (error) { btn.disabled = false; err.textContent = error.message || 'That did not go through. Please try again.'; return; }
+  const words = { approved: 'Approved', changes: 'Changes requested', meeting: 'Meeting requested' }[kind];
+  fetch(NOTIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ _subject: `Portal: ${words} · ${p.title} (Draft ${p.draft})`, _template: 'table', Client: `${p.client_name} <${user.email}>`, Project: `${p.title}, Draft ${p.draft}`, Action: words, Meeting: meeting || '-', Message: message || '-', Portal: PORTAL_URL }) }).catch(() => {});
+  sent = { approved: `Thank you. Draft ${p.draft} is approved. We will email you the invoice.`, changes: `Thank you. We have your changes and will send the next draft.`, meeting: 'Thank you. We will confirm the meeting time by email.' }[kind];
+  panel = '';
+  await loadProjects();
+}
+
+/* ---------- admin view ---------- */
+function renderAdmin() {
+  $('#ptable').innerHTML = projects.map((p) => `<tr><th scope="row">${esc(p.client_name)}<small>${esc(p.client_email)}</small></th><td>${esc(p.title)}</td><td>${p.draft}</td><td><span class="pill st-${p.status}">${STATUS_ADMIN[p.status]}</span></td><td class="muted">${fmtDate(p.updated_at)}</td><td><a href="#" data-open="${p.id}">Open</a></td></tr>`).join('')
+    || '<tr><td colspan="6" class="muted">No projects yet. Send the first draft above.</td></tr>';
+  $('#ptable').querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); current = a.dataset.open; adminMode = false; route(); }));
+  $('#knownEmails').innerHTML = [...new Set(projects.map((p) => p.client_email))].map((m) => `<option value="${esc(m)}">`).join('');
+  $('#knownTitles').innerHTML = [...new Set(projects.map((p) => p.title))].map((t) => `<option value="${esc(t)}">`).join('');
+  drawPreview();
+}
+
+['aName', 'aEmail'].forEach((id) => $('#' + id).addEventListener('input', drawPreview));
+$('#aEmail').addEventListener('change', () => { const p = projects.find((x) => x.client_email.toLowerCase() === $('#aEmail').value.trim().toLowerCase()); if (p && !$('#aName').value) $('#aName').value = p.client_name; drawPreview(); });
+$('#aTitle').addEventListener('change', () => {
+  const p = projects.find((x) => x.title.toLowerCase() === $('#aTitle').value.trim().toLowerCase() && x.client_email.toLowerCase() === $('#aEmail').value.trim().toLowerCase());
+  if (p) $('#aDraft').value = p.draft + 1;
+});
+let pickedFile = null, stillFrame = null;
+$('#aFile').addEventListener('change', async () => {
+  pickedFile = $('#aFile').files[0] || null; stillFrame = null;
+  if (!pickedFile) return;
+  $('#fileTxt').innerHTML = `<strong>${esc(pickedFile.name)}</strong><br><span class="muted" style="font-size:13px">${(pickedFile.size / 1048576).toFixed(1)} MB. Click to choose another file.</span>`;
+  try {
+    const v = await loadVideo(pickedFile); v.currentTime = Math.min(1, v.duration / 3);
+    await new Promise((r) => v.addEventListener('seeked', r, { once: true }));
+    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); stillFrame = c;
+    URL.revokeObjectURL(v.src);
+  } catch (e) {}
+  drawPreview();
+});
+
+function wmText() { return `${$('#aName').value.trim() || 'Client name'} · ${$('#aEmail').value.trim() || 'client@email.com'} · ${fmtDate(Date.now())}`; }
+function paintWatermark(g, W, H, text) {
+  const fs = Math.max(12, Math.round(Math.max(W, H) / 42));
+  g.save(); g.translate(W / 2, H / 2); g.rotate(-0.42);
+  g.font = `600 ${fs}px Inter, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(255,255,255,0.42)'; g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = 3;
+  const diag = Math.hypot(W, H), step = fs * 4; let k = 0;
+  for (let y = -diag / 2; y <= diag / 2; y += step, k++) g.fillText(text, (k % 2) * fs * 3, y);
+  g.restore();
+  g.save(); g.font = `600 ${Math.round(fs * 0.75)}px 'JetBrains Mono', monospace`; g.fillStyle = 'rgba(255,255,255,0.9)'; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 4;
+  g.textBaseline = 'alphabetic'; g.fillText('PREVIEW · CONTENT FOR YOU', Math.round(fs * 0.8), H - Math.round(fs * 0.8)); g.restore();
+}
+function drawPreview() {
+  const c = $('#prevCanvas'), g = c.getContext('2d');
+  const w = stillFrame ? stillFrame.width : 9, h = stillFrame ? stillFrame.height : 16;
+  c.width = w >= h ? 640 : 360; c.height = Math.round(c.width * h / w);
+  g.fillStyle = '#15131F'; g.fillRect(0, 0, c.width, c.height);
+  if (stillFrame) g.drawImage(stillFrame, 0, 0, c.width, c.height);
+  paintWatermark(g, c.width, c.height, wmText());
+}
+
+function loadVideo(file) {
+  return new Promise((res, rej) => {
+    const v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.src = URL.createObjectURL(file);
+    v.onloadedmetadata = () => res(v); v.onerror = () => rej(new Error('This video file could not be read here. Try an MP4 file, in Chrome or Edge.'));
+  });
+}
+
+async function watermark(file, text, onProgress) {
+  if (!window.MediaRecorder) throw new Error('This browser cannot make the preview. Please use Chrome or Edge on a computer.');
+  const v = await loadVideo(file);
+  v.style.cssText = 'position:fixed;left:-9999px;width:2px;height:2px'; document.body.appendChild(v);
+  const vertical = v.videoHeight > v.videoWidth;
+  const sc = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+  const W = Math.round(v.videoWidth * sc / 2) * 2, H = Math.round(v.videoHeight * sc / 2) * 2;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const prev = $('#prevCanvas'); prev.width = vertical ? 360 : 640; prev.height = Math.round(prev.width * H / W); const pg = prev.getContext('2d');
+  const stream = c.captureStream(30);
+  let ac = null;
+  try { ac = new AudioContext(); if (ac.state === 'suspended') await ac.resume(); const src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); src.connect(dst); dst.stream.getAudioTracks().forEach((t) => stream.addTrack(t)); } catch (e) {}
+  const types = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const mime = types.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 });
+  const chunks = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise((r) => { rec.onstop = r; });
+  const draw = () => { g.drawImage(v, 0, 0, W, H); paintWatermark(g, W, H, text); pg.drawImage(c, 0, 0, prev.width, prev.height); };
+  let live = true;
+  const loop = () => { if (!live) return; draw(); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); else requestAnimationFrame(loop); };
+  v.currentTime = 0; await new Promise((r) => { if (v.readyState >= 2) r(); else v.addEventListener('loadeddata', r, { once: true }); });
+  draw(); rec.start(1000);
+  v.ontimeupdate = () => onProgress(Math.min(99, Math.round(100 * v.currentTime / (v.duration || 1))));
+  const ended = new Promise((r, j) => { v.onended = r; v.onerror = () => j(new Error('The video stopped playing. Please try again.')); });
+  await v.play(); loop();
+  await ended; live = false; draw(); rec.stop(); await stopped;
+  if (ac) ac.close(); URL.revokeObjectURL(v.src); v.remove();
+  const type = (mime.split(';')[0]) || 'video/webm';
+  return { blob: new Blob(chunks, { type }), ext: type.includes('mp4') ? 'mp4' : 'webm', type, vertical };
+}
+
+/* Google Drive, with the admin's own Google account (drive.file: only files this portal creates) */
+let tokenClient = null;
+function driveToken() {
+  return new Promise((res, rej) => {
+    if (!window.google?.accounts?.oauth2) return rej(new Error('Google sign-in did not load. Reload the page and try again.'));
+    tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file', hint: ADMIN_EMAIL, callback: () => {} });
+    tokenClient.callback = (r) => (r.error ? rej(new Error('Google Drive access was not given.')) : res(r.access_token));
+    tokenClient.error_callback = () => rej(new Error('The Google window was closed before access was given.'));
+    tokenClient.requestAccessToken({ prompt: '' });
+  });
+}
+async function gd(token, path, opts = {}) {
+  const r = await fetch('https://www.googleapis.com/drive/v3/' + path, { ...opts, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) {} throw new Error('Google Drive: ' + (m || r.status)); }
+  return r.status === 204 ? null : r.json();
+}
+async function driveFolder(token) {
+  const q = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const f = await gd(token, `files?q=${q}&fields=files(id)&spaces=drive`);
+  if (f.files && f.files[0]) return f.files[0].id;
+  return (await gd(token, 'files?fields=id', { method: 'POST', body: JSON.stringify({ name: DRIVE_FOLDER, mimeType: 'application/vnd.google-apps.folder' }) })).id;
+}
+async function driveUpload(token, blob, meta, onProgress) {
+  const start = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': blob.type, 'X-Upload-Content-Length': String(blob.size) }, body: JSON.stringify(meta) });
+  const loc = start.headers.get('Location');
+  if (!start.ok || !loc) throw new Error('Google Drive did not accept the upload. Please try again.');
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('PUT', loc); x.setRequestHeader('Content-Type', blob.type);
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round(100 * e.loaded / e.total));
+    x.onload = () => (x.status >= 200 && x.status < 300 ? res(JSON.parse(x.responseText).id) : rej(new Error('Upload to Google Drive failed (' + x.status + ').')));
+    x.onerror = () => rej(new Error('Upload to Google Drive failed. Check the connection and try again.'));
+    x.send(blob);
+  });
+}
+
+function step(name, state, label) {
+  const li = $(`#steps [data-s="${name}"]`); li.classList.remove('on', 'done'); if (state) li.classList.add(state);
+  li.querySelector('i').textContent = state === 'done' ? '✓' : String([...li.parentNode.children].indexOf(li) + 1);
+  if (label) { const s = li.querySelector('span'); if (s) s.textContent = label; }
+}
+
+$('#upForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('#aName').value.trim(), email = $('#aEmail').value.trim().toLowerCase(), title = $('#aTitle').value.trim(), draft = parseInt($('#aDraft').value, 10) || 1;
+  const err = $('#upErr'), ok = $('#upOk'), btn = $('#sendBtn');
+  err.textContent = ''; ok.hidden = true;
+  if (!name || !title) { err.textContent = 'Please fill in the client name and the project.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter the client's Google email."; return; }
+  if (!pickedFile) { err.textContent = 'Please choose the video file.'; return; }
+  btn.disabled = true; ['token', 'mark', 'upload', 'share', 'save'].forEach((s) => step(s, ''));
+  step('mark', '', 'Watermark'); step('upload', '', 'Upload to Google Drive');
+  try {
+    step('token', 'on'); const token = await driveToken(); step('token', 'done');
+    step('mark', 'on', 'Watermark · 0%');
+    const text = `${name} · ${email} · ${fmtDate(Date.now())}`;
+    const out = await watermark(pickedFile, text, (n) => step('mark', 'on', `Watermark · ${n}%`));
+    step('mark', 'done', 'Watermark');
+    step('upload', 'on', 'Upload to Google Drive · 0%');
+    const folder = await driveFolder(token);
+    const fileId = await driveUpload(token, out.blob, { name: `${title} - Draft ${draft} - ${name} (preview).${out.ext}`, parents: [folder], copyRequiresWriterPermission: true, description: `Watermarked preview for ${email}` },
+      (n) => step('upload', 'on', `Upload to Google Drive · ${n}%`));
+    step('upload', 'done', 'Upload to Google Drive');
+    step('share', 'on');
+    const msg = `Your draft of "${title}" is ready. Watch it and reply here: ${PORTAL_URL} (sign in with this Google account).`;
+    await gd(token, `files/${fileId}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}&fields=id`, { method: 'POST', body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: email }) });
+    step('share', 'done');
+    step('save', 'on');
+    const existing = projects.find((p) => p.client_email.toLowerCase() === email && p.title.toLowerCase() === title.toLowerCase());
+    let pid;
+    if (existing) {
+      const { error } = await sb.from('projects').update({ client_name: name, draft, drive_file_id: fileId, vertical: out.vertical, status: 'review', updated_at: new Date().toISOString() }).eq('id', existing.id);
+      if (error) throw error; pid = existing.id;
+    } else {
+      const { data, error } = await sb.from('projects').insert({ client_name: name, client_email: email, title, draft, drive_file_id: fileId, vertical: out.vertical }).select('id').single();
+      if (error) throw error; pid = data.id;
+    }
+    await sb.from('events').insert({ project_id: pid, kind: 'uploaded', message: `Draft ${draft} uploaded`, by_email: user.email });
+    step('save', 'done');
+    ok.textContent = `Sent. ${name} gets an email from Google Drive and can watch Draft ${draft} in the portal.`; ok.hidden = false;
+    $('#upForm').reset(); pickedFile = null; stillFrame = null; $('#aDraft').value = 1;
+    $('#fileTxt').innerHTML = '<strong>Choose a video</strong><br><span class="muted" style="font-size:13px">MP4 or MOV. The finished file stays with you; only the preview is uploaded.</span>';
+    await loadProjects();
+  } catch (x) {
+    err.textContent = (x && x.message) || 'Something went wrong. Please try again.';
+  } finally { btn.disabled = false; }
+});
+
+/* start */
+const { data: { session } } = await sb.auth.getSession();
+user = session?.user || null; adminMode = isAdmin(); route();
+</script>
+</body>
+</html>
