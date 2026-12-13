@@ -632,6 +632,26 @@ body{line-height:1.618}
 /* hero headline: each line stays whole on wide screens, wraps evenly on phones */
 html .hero h1{max-width:none;font-size:clamp(38px,7vw,80px)}
 html .hero h1 .ln>span{text-wrap:balance}
+/* phones: work section fits the screen (shorter film, compact caption, small thumbnails, one row of filters) */
+@media (max-width:560px){
+  html .monitor{max-width:min(100%,max(220px,calc((100svh - 280px) * 9 / 16)))}
+  html .minfo{padding:14px 18px 16px;gap:.3rem}
+  html .minfo h3{font-size:20px}
+  .minfo p{font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html .bin{padding:16px}
+  html .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:2px 16px}
+  .filters::-webkit-scrollbar{display:none}
+  .filters>*{flex:none}
+  html .clip{flex-basis:31%;min-width:0;grid-template-columns:minmax(0,1fr);padding:.35rem}
+  html .clip img{height:auto}
+  html .clip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html .clip small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* hero: short hint above the eye button, shown for 5 seconds */
+.vf .tip{position:absolute;left:0;bottom:calc(100% + 10px);white-space:nowrap;padding:7px 12px;border-radius:999px;background:#F4F3F8;color:#15131F;box-shadow:0 8px 24px -8px rgba(0,0,0,.5);font:500 12px/1 var(--font-body);letter-spacing:0;text-transform:none;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}
+.vf .tip::after{content:"";position:absolute;left:14px;top:100%;border:6px solid transparent;border-top-color:#F4F3F8}
+.vf .tip.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.vf .tip{transition:none}}
 /* small laptops and tablets held sideways: icon-only theme button so the nav stays on one line */
 @media (min-width:901px) and (max-width:1180px){.hdr .tbtn .t-lbl{display:none}.hdr .tbtn{padding:0;width:44px;min-width:44px;min-height:44px;justify-content:center}}
 @media (max-width:560px){.lane{margin-inline:-1rem;padding-inline:1rem}}
@@ -741,6 +761,7 @@ html .hero h1 .ln>span{text-wrap:balance}
         <svg class="on1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         <svg class="on2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>
       </button>
+      <span class="tip" id="textTip" aria-hidden="true">Hide the text to watch the film</span>
       <span class="tcr" id="heroTc" aria-hidden="true">00:00:00:00</span>
     </span>
     <span class="ctl">
@@ -1210,9 +1231,15 @@ window.CFY = {
       var hide = !hero.classList.contains('clean');
       hero.classList.toggle('clean', hide); textBtn.classList.toggle('alt', hide);
       label(textBtn, hide ? 'Show the text' : 'Hide the text');
+      if (tip) tip.classList.remove('show');
     });
-    if (document.documentElement.classList.contains('loading')) document.addEventListener('cfy:introready', function () { startIntro(true); }, { once: true });
-    else startIntro(false);
+    var tip = $('#textTip');
+    function showTip() {
+      if (!tip) return;
+      setTimeout(function () { tip.classList.add('show'); setTimeout(function () { tip.classList.remove('show'); }, 5000); }, 1500);
+    }
+    if (document.documentElement.classList.contains('loading')) document.addEventListener('cfy:introready', function () { startIntro(true); showTip(); }, { once: true });
+    else { startIntro(false); showTip(); }
     syncIv();
   }
 
