@@ -584,6 +584,17 @@ body{line-height:1.618}
 .dmk::after{bottom:21px}
 .lskip{bottom:calc(var(--f34) + env(safe-area-inset-bottom))}
 @media (max-width:640px){.tcd{font-size:12px;min-width:10ch}}
+/* work: one-row carousel */
+.crow{position:relative}
+.clips{display:flex;grid-template-columns:none;gap:var(--f13);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:4px;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;padding:8px 4px 10px;margin:-8px -4px 0}
+.clips::-webkit-scrollbar{display:none}
+.clip{flex:0 0 clamp(132px,14vw,166px);scroll-snap-align:start}
+.cbtn{position:absolute;top:38%;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 22px/1 var(--font-display);display:grid;place-items:center;cursor:pointer;box-shadow:var(--soft);transition:opacity .2s,transform .2s}
+.cbtn:hover{transform:scale(1.06)}
+.cbtn[disabled]{opacity:0;pointer-events:none}
+.cbtn.prev{left:-10px}.cbtn.next{right:-10px}
+@media (max-width:480px){.clips{grid-template-columns:none}.clip{flex-basis:44%}.cbtn{display:none}}
+@media (prefers-reduced-motion:reduce){.clips{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -748,7 +759,11 @@ body{line-height:1.618}
       </div>
       <div class="bin hud">
         <div class="filters" id="filters" role="group" aria-label="Filter clips"></div>
-        <div class="clips" id="clips"></div>
+        <div class="crow">
+          <button class="cbtn prev" id="cPrev" type="button" aria-label="Previous clips" data-cur="Back">&#8249;</button>
+          <div class="clips" id="clips"></div>
+          <button class="cbtn next" id="cNext" type="button" aria-label="More clips" data-cur="More">&#8250;</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1220,6 +1235,18 @@ window.CFY = {
     });
   })();
   renderClips(); loadClip(CLIPS[0]);
+  /* carousel arrows */
+  (function () {
+    var list = $('#clips'), prev = $('#cPrev'), next = $('#cNext');
+    function upd() { var max = list.scrollWidth - list.clientWidth - 2; prev.disabled = list.scrollLeft <= 2; next.disabled = list.scrollLeft >= max; }
+    function go(d) { list.scrollBy({ left: d * list.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' }); }
+    prev.addEventListener('click', function () { go(-1); });
+    next.addEventListener('click', function () { go(1); });
+    list.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    new MutationObserver(function () { list.scrollLeft = 0; upd(); }).observe(list, { childList: true });
+    upd(); setTimeout(upd, 500);
+  })();
   /* pause the work clip once half of the player has scrolled away, resume when it comes back */
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
