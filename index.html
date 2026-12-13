@@ -1500,12 +1500,12 @@ window.CFY = {
     document.addEventListener('pointerleave', untilt);
   }
 
-  /* faster: pause the intro film while it is off screen, resume when it comes back */
+  /* pause the intro film once half of it has scrolled away, resume when it comes back */
   if (iv && hero && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) { if (!iv.paused) { iv.pause(); iv.dataset.auto = '1'; } }
+      if (!es[0].isIntersecting || es[0].intersectionRatio < 0.5) { if (!iv.paused) { iv.pause(); iv.dataset.auto = '1'; } }
       else if (iv.dataset.auto) { delete iv.dataset.auto; var pr = iv.play(); if (pr && pr.catch) pr.catch(function () {}); }
-    }, { threshold: 0.05 }).observe(hero);
+    }, { threshold: [0, 0.5] }).observe(hero);
   }
 })();
 </script>
