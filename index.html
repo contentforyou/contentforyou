@@ -1220,6 +1220,14 @@ window.CFY = {
     });
   })();
   renderClips(); loadClip(CLIPS[0]);
+  /* pause the work clip once half of the player has scrolled away, resume when it comes back */
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting || es[0].intersectionRatio < 0.5) { if (!mVid.paused) { mVid.pause(); mVid.dataset.auto = '1'; } }
+      else if (mVid.dataset.auto) { delete mVid.dataset.auto; if (mVid.getAttribute('src')) { var pr = mVid.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+    }, { threshold: [0, 0.5] }).observe(screen);
+    mVid.addEventListener('play', function () { delete mVid.dataset.auto; });
+  }
 
   /* ---------- services: bars grow in once ---------- */
   if ('IntersectionObserver' in window && !reduce) {
