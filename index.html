@@ -882,7 +882,7 @@ html .hero h1 .ln>span{text-wrap:balance}
       <li><span class="n">01</span><h3>Brief</h3><p>One line or a full page, by form, email or call.</p><span class="t">Day 0</span></li>
       <li><span class="n">02</span><h3>Script</h3><p>Concept, script, style frames and quote. Nothing is generated until you approve.</p><span class="t">Within 24 hours</span></li>
       <li><span class="n">03</span><h3>Make</h3><p>Characters and look locked, then clips, voice, music, edit and finish.</p><span class="t">1–5 days for ads, up to 2 weeks for films</span></li>
-      <li><span class="n">04</span><h3>Deliver</h3><p>Two revision rounds. 16:9, 9:16 and 1:1, with a commercial license.</p><span class="t">Day X</span></li>
+      <li><span class="n">04</span><h3>Deliver</h3><p>Two revision rounds. 16:9, 9:16 and 1:1, with a commercial license.</p><span class="t">On the agreed date</span></li>
     </ol>
   </div>
 </section>
@@ -1005,14 +1005,14 @@ html .hero h1 .ln>span{text-wrap:balance}
    SETTINGS. Edit this block, nothing else, for launch.
    ===================================================================== */
 window.CFY = {
-  draft: true,           // true shows the dashed "sample" notes. Set to false at launch.
+  draft: false,          // true shows the dashed "sample" notes. Set to false at launch.
   endpoint: 'https://formsubmit.co/ajax/publicmail441@gmail.com', // form briefs are emailed here (FormSubmit)
   privacyUrl: 'privacy.html', // the privacy policy page; the form's consent text links to it
   contact: {
     email: 'publicmail441@gmail.com',
     whatsapp: '+94 74 056 7735', whatsappUrl: 'https://wa.me/94740567735',
     whatsappText: "Hi Content For You, I'd like to talk about a project.", // message that opens ready to send in WhatsApp
-    booking: 'cal.com/contentforyou', bookingUrl: 'https://cal.com/contentforyou',
+    booking: '', bookingUrl: '', // add a real booking page (for example cal.com/yourname) to show the "Book a call" button
     social: [
       { name: 'Instagram', url: '' },
       { name: 'YouTube', url: '' },
@@ -1376,7 +1376,9 @@ window.CFY = {
 
   /* ---------- pricing: three currencies, chosen from the visitor's time zone ---------- */
   var P = window.CFY_PRICES || { packages: [] };
-  var CURS = ['USD', 'EUR', 'GBP'];
+  /* only currencies that have a price for every package are offered */
+  var CURS = ['USD', 'EUR', 'GBP'].filter(function (c) { return P.packages.every(function (k) { return k.price && k.price[c] && k.price[c][0] != null; }); });
+  if (!CURS.length) CURS = ['USD'];
   var EUR_ZONES = /^Europe\/(Berlin|Paris|Rome|Madrid|Amsterdam|Brussels|Vienna|Dublin|Lisbon|Helsinki|Athens|Luxembourg|Malta|Tallinn|Riga|Vilnius|Bratislava|Ljubljana|Zagreb|Busingen)$/;
   function guessCurrency() {
     var tz = '', langs = navigator.languages || [navigator.language || ''];
@@ -1391,6 +1393,7 @@ window.CFY = {
     return 'USD';
   }
   var money = guessCurrency();
+  if (CURS.indexOf(money) < 0) money = CURS[0];
   function fmt(c, n) { return new Intl.NumberFormat('en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n); }
 
   function renderPrices() {
@@ -1417,7 +1420,8 @@ window.CFY = {
     if (P.vatNote) note.appendChild(el('span', '', P.vatNote));
     if (fell) note.appendChild(el('span', '', 'Some packages have no ' + money + ' price yet, so they show USD.'));
     if (P.draft) { var d = el('span', 'sample-note', 'Draft prices. The EUR and GBP amounts are placeholders.'); d.style.display = 'inline-flex'; note.appendChild(d); }
-    $('#pcNote').textContent = 'Showing prices in ' + money + '. Change the currency any time.';
+    $('#pcNote').textContent = CURS.length > 1 ? 'Showing prices in ' + money + '. Change the currency any time.' : 'Prices are in ' + money + '.';
+    $('#curSw').style.display = CURS.length < 2 ? 'none' : '';
     $$('#curSw button').forEach(function (b) { var on = b.dataset.c === money; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
   }
   (function buildSwitch() {
@@ -1427,8 +1431,8 @@ window.CFY = {
       b.addEventListener('click', function () { money = c; renderPrices(); });
       b.addEventListener('keydown', function (e) {
         var i = CURS.indexOf(money), n = null;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = CURS[(i + 1) % 3];
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = CURS[(i + 2) % 3];
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = CURS[(i + 1) % CURS.length];
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = CURS[(i + CURS.length - 1) % CURS.length];
         if (n) { e.preventDefault(); money = n; renderPrices(); $('#curSw [data-c="' + n + '"]').focus(); }
       });
       sw.appendChild(b);
