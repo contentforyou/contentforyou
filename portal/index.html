@@ -97,6 +97,11 @@ textarea.fld{resize:vertical}
 .t thead th{font:500 11px/1.2 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 .t tbody tr:last-child>*{border-bottom:0}
 .t small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.ract{white-space:nowrap}
+.lnk{all:unset;cursor:pointer;color:#B3261E;text-decoration:underline;text-underline-offset:.2em;margin-left:16px}
+.lnk:hover{color:var(--text)}.lnk:focus-visible{outline:3px solid var(--label);outline-offset:3px}
+.t tr.conf td{padding-top:0}
+.conf .panel{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}
 @media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.card{padding:20px}.plist{max-width:none}}
 </style>
 </head>
@@ -180,7 +185,7 @@ textarea.fld{resize:vertical}
     <section class="card">
       <h2 style="font-size:22px;margin-bottom:14px">Projects</h2>
       <div class="tw"><table class="t">
-        <thead><tr><th scope="col" style="width:24%">Client</th><th scope="col" style="width:24%">Project</th><th scope="col" style="width:8%">Draft</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:14%">Updated</th><th scope="col" style="width:10%"><span class="vis">Open</span></th></tr></thead>
+        <thead><tr><th scope="col" style="width:22%">Client</th><th scope="col" style="width:22%">Project</th><th scope="col" style="width:8%">Draft</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:13%">Updated</th><th scope="col" style="width:15%"><span class="vis">Actions</span></th></tr></thead>
         <tbody id="ptable"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
       </table></div>
     </section>
@@ -323,10 +328,15 @@ async function act(p) {
 }
 
 /* ---------- admin view ---------- */
+let delId = null;
 function renderAdmin() {
-  $('#ptable').innerHTML = projects.map((p) => `<tr><th scope="row">${esc(p.client_name)}<small>${esc(p.client_email)}</small></th><td>${esc(p.title)}</td><td>${p.draft}</td><td><span class="pill st-${p.status}">${STATUS_ADMIN[p.status]}</span></td><td class="muted">${fmtDate(p.updated_at)}</td><td><a href="#" data-open="${p.id}">Open</a></td></tr>`).join('')
+  $('#ptable').innerHTML = projects.map((p) => `<tr><th scope="row">${esc(p.client_name)}<small>${esc(p.client_email)}</small></th><td>${esc(p.title)}</td><td>${p.draft}</td><td><span class="pill st-${p.status}">${STATUS_ADMIN[p.status]}</span></td><td class="muted">${fmtDate(p.updated_at)}</td><td class="ract"><a href="#" data-open="${p.id}">Open</a><button type="button" class="lnk" data-del="${p.id}" aria-expanded="${p.id === delId}">Remove</button></td></tr>`
+    + (p.id === delId ? `<tr class="conf"><td colspan="6"><div class="panel"><span style="flex:1 1 320px">Remove <b>${esc(p.title)}</b> for ${esc(p.client_name)} (${esc(p.client_email)})? The client loses access, the preview videos go to the Google Drive bin, and the project and its history are deleted from the portal. Your final files are not touched.</span><button type="button" class="btn dark sm" id="delYes">Yes, remove</button><button type="button" class="btn ghost sm" id="delNo">Cancel</button><p class="err" id="delErr" role="alert" style="flex:1 1 100%"></p></div></td></tr>` : '')).join('')
     || '<tr><td colspan="6" class="muted">No projects yet. Send the first draft above.</td></tr>';
   $('#ptable').querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); current = a.dataset.open; adminMode = false; route(); }));
+  $('#ptable').querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => { delId = delId === b.dataset.del ? null : b.dataset.del; renderAdmin(); const y = $('#delYes'); if (y) y.focus(); }));
+  const no = $('#delNo'); if (no) no.addEventListener('click', () => { const id = delId; delId = null; renderAdmin(); const b = $(`[data-del="${id}"]`); if (b) b.focus(); });
+  const yes = $('#delYes'); if (yes) yes.addEventListener('click', () => removeProject(projects.find((p) => p.id === delId)));
   $('#knownEmails').innerHTML = [...new Set(projects.map((p) => p.client_email))].map((m) => `<option value="${esc(m)}">`).join('');
   $('#knownTitles').innerHTML = [...new Set(projects.map((p) => p.title))].map((t) => `<option value="${esc(t)}">`).join('');
   drawPreview();
@@ -351,6 +361,39 @@ $('#aFile').addEventListener('change', async () => {
   } catch (e) {}
   drawPreview();
 });
+
+/* Remove a project: take the client's access away, move its preview videos to the Drive bin, delete it from the portal */
+async function removeProject(p) {
+  const yes = $('#delYes'), err = $('#delErr');
+  if (!p) return;
+  yes.disabled = true; yes.textContent = 'Removing\u2026'; err.textContent = '';
+  try {
+    const token = await driveToken();
+    const ids = new Set(p.drive_file_id ? [p.drive_file_id] : []);
+    try {
+      const folder = await driveFolder(token);
+      const t = p.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const q = encodeURIComponent(`'${folder}' in parents and trashed=false and name contains '${t} - Draft'`);
+      const r = await gd(token, `files?q=${q}&fields=files(id,description)&pageSize=200&spaces=drive`);
+      (r.files || []).forEach((f) => { if ((f.description || '').toLowerCase() === 'watermarked preview for ' + p.client_email.toLowerCase()) ids.add(f.id); });
+    } catch (e) {}
+    for (const id of ids) {
+      try {
+        const perms = await gd(token, `files/${id}/permissions?fields=permissions(id,role)`);
+        for (const pm of (perms.permissions || [])) if (pm.role !== 'owner') await gd(token, `files/${id}/permissions/${pm.id}`, { method: 'DELETE' });
+        await gd(token, `files/${id}?fields=id`, { method: 'PATCH', body: JSON.stringify({ trashed: true }) });
+      } catch (e) { if (!/not ?found/i.test(e.message || '')) throw e; }
+    }
+    const { data, error } = await sb.from('projects').delete().eq('id', p.id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('The portal did not delete the project. Sign out, sign in again, and try once more.');
+    delId = null;
+    await loadProjects();
+  } catch (x) {
+    err.textContent = (x && x.message) || 'Could not remove it. Please try again.';
+    yes.disabled = false; yes.textContent = 'Yes, remove';
+  }
+}
 
 function wmText() { return `${$('#aName').value.trim() || 'Client name'} · ${$('#aEmail').value.trim() || 'client@email.com'} · ${fmtDate(Date.now())}`; }
 function paintWatermark(g, W, H, text) {
