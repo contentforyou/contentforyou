@@ -629,6 +629,9 @@ body{line-height:1.618}
   .clock .city{grid-column:1;grid-row:1}.clock .st{grid-column:1;grid-row:2}
   .clock .time{grid-column:2;grid-row:1 / span 2;font-size:30px}
 }
+/* hero headline: each line stays whole on wide screens, wraps evenly on phones */
+html .hero h1{max-width:none;font-size:clamp(38px,7vw,80px)}
+html .hero h1 .ln>span{text-wrap:balance}
 /* small laptops and tablets held sideways: icon-only theme button so the nav stays on one line */
 @media (min-width:901px) and (max-width:1180px){.hdr .tbtn .t-lbl{display:none}.hdr .tbtn{padding:0;width:44px;min-width:44px;min-height:44px;justify-content:center}}
 @media (max-width:560px){.lane{margin-inline:-1rem;padding-inline:1rem}}
