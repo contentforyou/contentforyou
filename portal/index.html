@@ -189,6 +189,14 @@ textarea.fld{resize:vertical}
         <tbody id="ptable"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
       </table></div>
     </section>
+    <section class="card">
+      <h2 style="font-size:22px;margin-bottom:6px">Customers</h2>
+      <p class="muted" style="margin:0 0 14px;font-size:14px">Everyone who has signed in to the portal with Google.</p>
+      <div class="tw"><table class="t">
+        <thead><tr><th scope="col" style="width:36%">Customer</th><th scope="col" style="width:16%">First sign-in</th><th scope="col" style="width:22%">Last sign-in</th><th scope="col" style="width:10%">Projects</th><th scope="col" style="width:16%"><span class="vis">Actions</span></th></tr></thead>
+        <tbody id="ctable"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+      </table></div>
+    </section>
   </main>
 </div>
 
@@ -242,7 +250,7 @@ async function route() {
 async function loadProjects() {
   const { data, error } = await sb.from('projects').select('*').order('updated_at', { ascending: false });
   projects = error ? [] : data;
-  if (adminMode) renderAdmin(); else { if (!current || !projects.find((p) => p.id === current)) current = projects[0]?.id || null; renderClient(); }
+  if (adminMode) { await loadCustomers(); renderAdmin(); } else { if (!current || !projects.find((p) => p.id === current)) current = projects[0]?.id || null; renderClient(); }
 }
 
 /* ---------- client view ---------- */
@@ -337,6 +345,7 @@ function renderAdmin() {
   $('#ptable').querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => { delId = delId === b.dataset.del ? null : b.dataset.del; renderAdmin(); const y = $('#delYes'); if (y) y.focus(); }));
   const no = $('#delNo'); if (no) no.addEventListener('click', () => { const id = delId; delId = null; renderAdmin(); const b = $(`[data-del="${id}"]`); if (b) b.focus(); });
   const yes = $('#delYes'); if (yes) yes.addEventListener('click', () => removeProject(projects.find((p) => p.id === delId)));
+  renderCustomers();
   $('#knownEmails').innerHTML = [...new Set(projects.map((p) => p.client_email))].map((m) => `<option value="${esc(m)}">`).join('');
   $('#knownTitles').innerHTML = [...new Set(projects.map((p) => p.title))].map((t) => `<option value="${esc(t)}">`).join('');
   drawPreview();
@@ -369,6 +378,16 @@ async function removeProject(p) {
   yes.disabled = true; yes.textContent = 'Removing\u2026'; err.textContent = '';
   try {
     const token = await driveToken();
+    await dropProject(p, token);
+    delId = null;
+    await loadProjects();
+  } catch (x) {
+    err.textContent = (x && x.message) || 'Could not remove it. Please try again.';
+    yes.disabled = false; yes.textContent = 'Yes, remove';
+  }
+}
+
+async function dropProject(p, token) {
     const ids = new Set(p.drive_file_id ? [p.drive_file_id] : []);
     try {
       const folder = await driveFolder(token);
@@ -387,10 +406,40 @@ async function removeProject(p) {
     const { data, error } = await sb.from('projects').delete().eq('id', p.id).select('id');
     if (error) throw error;
     if (!data || !data.length) throw new Error('The portal did not delete the project. Sign out, sign in again, and try once more.');
-    delId = null;
+}
+
+/* Customers: everyone who has signed in (admin-only database functions) */
+let customers = [], custErr = '', delUser = null;
+async function loadCustomers() {
+  const { data, error } = await sb.rpc('admin_list_users');
+  customers = error ? [] : (data || []);
+  custErr = error ? 'Could not load customers: ' + (error.message || 'unknown error') : '';
+}
+const projectsOf = (c) => projects.filter((p) => p.client_email.toLowerCase() === (c.email || '').toLowerCase());
+function renderCustomers() {
+  const tb = $('#ctable');
+  tb.innerHTML = custErr ? `<tr><td colspan="5" class="err">${esc(custErr)}</td></tr>` : (customers.map((c) => {
+    const n = projectsOf(c).length;
+    return `<tr><th scope="row">${esc(c.email)}</th><td class="muted">${fmtDate(c.created_at)}</td><td class="muted">${c.last_sign_in_at ? fmtStamp(c.last_sign_in_at) : '-'}</td><td>${n}</td><td class="ract"><button type="button" class="lnk" style="margin-left:0" data-cdel="${c.id}" aria-expanded="${c.id === delUser}">Remove</button></td></tr>`
+      + (c.id === delUser ? `<tr class="conf"><td colspan="5"><div class="panel"><span style="flex:1 1 320px">Remove <b>${esc(c.email)}</b>? Their portal account is deleted${n ? ` and their ${n} project${n > 1 ? 's are' : ' is'} removed too (the preview videos go to the Google Drive bin)` : ''}. If they sign in with Google again, they see an empty portal until you send them a new draft.</span><button type="button" class="btn dark sm" id="cYes">Yes, remove</button><button type="button" class="btn ghost sm" id="cNo">Cancel</button><p class="err" id="cErr" role="alert" style="flex:1 1 100%"></p></div></td></tr>` : '');
+  }).join('') || '<tr><td colspan="5" class="muted">No customers have signed in yet.</td></tr>');
+  tb.querySelectorAll('[data-cdel]').forEach((b) => b.addEventListener('click', () => { delUser = delUser === b.dataset.cdel ? null : b.dataset.cdel; renderCustomers(); const y = $('#cYes'); if (y) y.focus(); }));
+  const no = $('#cNo'); if (no) no.addEventListener('click', () => { const id = delUser; delUser = null; renderCustomers(); const b = $(`[data-cdel="${id}"]`); if (b) b.focus(); });
+  const yes = $('#cYes'); if (yes) yes.addEventListener('click', () => removeCustomer(customers.find((c) => c.id === delUser)));
+}
+async function removeCustomer(c) {
+  const yes = $('#cYes'), err = $('#cErr');
+  if (!c) return;
+  yes.disabled = true; yes.textContent = 'Removing\u2026'; err.textContent = '';
+  try {
+    const mine = projectsOf(c);
+    if (mine.length) { const token = await driveToken(); for (const p of mine) await dropProject(p, token); }
+    const { error } = await sb.rpc('admin_delete_user', { p_user: c.id });
+    if (error) throw error;
+    delUser = null;
     await loadProjects();
   } catch (x) {
-    err.textContent = (x && x.message) || 'Could not remove it. Please try again.';
+    err.textContent = (x && x.message) || 'Could not remove this customer. Please try again.';
     yes.disabled = false; yes.textContent = 'Yes, remove';
   }
 }
