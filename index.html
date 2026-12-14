@@ -222,6 +222,8 @@ nav.main a{white-space:nowrap}
 .screen{position:relative;aspect-ratio:9/16;background:#0B0A12}
 .screen img,.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .screen.portrait img,.screen.portrait video{object-fit:contain}
+/* wide (16:9) films such as short films: shown whole inside the 9:16 monitor */
+.screen.wide img,.screen.wide video{object-fit:contain}
 .screen video[hidden],.screen img[hidden]{display:none}
 .mplay{position:absolute;z-index:3;inset:0;margin:auto;width:84px;height:84px;border:0;border-radius:50%;background:var(--spark);color:var(--ink);font-size:1.6rem;padding-left:.2em;cursor:pointer;transition:background .2s}
 .mplay:hover{background:var(--dot)}
@@ -1331,6 +1333,7 @@ window.CFY = {
   /* ---------- work: monitor and clip bin ---------- */
   var CLIPS = [
     // Each clip uses assets/work-<slug>.jpg and assets/work-<slug>.mp4. Filters are built from "group".
+    // A clip can name its own files with "thumb" and "video"; "wide: true" shows a 16:9 film whole in the monitor.
     { slug: 'jewel-frog', title: 'The Frog Prince', group: 'Jewellery', kind: 'Jewellery commercial', len: '0:24', desc: 'A fairytale spot for a sapphire ring, set by a forest pond.' },
     { slug: 'jewel-befana', title: 'La Befana', group: 'Jewellery', kind: 'Jewellery commercial', len: '0:25', desc: 'Italian folklore for a luxury jeweller. The Befana visits at night, and the gift is a sapphire bracelet.' },
     { slug: 'jewel-ugc', title: 'The Necklace', group: 'UGC', kind: 'UGC-style ad', len: '0:20', desc: 'A selfie-style reaction video for a sapphire necklace, made to feel filmed at home.' },
@@ -1339,7 +1342,8 @@ window.CFY = {
     { slug: 'nails-ballroom', title: 'The Ballroom', group: 'Nail art', kind: 'Nail art commercial', len: '0:25', desc: 'An elegant, romantic spot in a candle-lit ballroom.' },
     { slug: 'nails-paris', title: 'A Day in Paris', group: 'Nail art', kind: 'Nail art commercial', len: '0:25', desc: 'A natural lifestyle spot that follows one hand through a day in Paris.' },
     { slug: 'xmas-nails', title: 'Christmas Nails', group: 'Seasonal', kind: 'Social clip', len: '0:09', desc: 'A short holiday nail reveal for social.' },
-    { slug: 'xmas-baking', title: 'Christmas Baking', group: 'Seasonal', kind: 'Social clip', len: '0:19', desc: 'A holiday baking clip for social.' }
+    { slug: 'xmas-baking', title: 'Christmas Baking', group: 'Seasonal', kind: 'Social clip', len: '0:19', desc: 'A holiday baking clip for social.' },
+    { slug: 'intro-film', title: 'Studio Intro', group: 'Short film', kind: 'Short film', len: '1:12', desc: 'The first Content For You intro film: a short cinematic piece made with AI and directed by people.', thumb: 'assets/intro-poster.jpg', video: 'assets/intro.mp4', wide: true }
   ];
   var screen = $('#screen'), mImg = $('#mImg'), mVid = $('#mVid'), mPlay = $('#mPlay'), mNote = $('#mNote');
   var curClip = null, filter = 'All';
@@ -1348,14 +1352,14 @@ window.CFY = {
     curClip = c;
     screen.classList.add('idle');
     mVid.pause(); mVid.removeAttribute('src'); mVid.load(); mVid.hidden = true;
-    mImg.hidden = false; mImg.src = 'assets/work-' + c.slug + '.jpg'; mImg.alt = c.title + ', thumbnail';
+    mImg.hidden = false; mImg.src = c.thumb || ('assets/work-' + c.slug + '.jpg'); screen.classList.toggle('wide', !!c.wide); mImg.alt = c.title + ', thumbnail';
     mPlay.hidden = false; mPlay.setAttribute('aria-label', 'Play ' + c.title); mNote.hidden = true;
     $('#mTitle').textContent = c.title; $('#mMeta').textContent = c.kind + ' / ' + c.len; $('#mDesc').textContent = c.desc;
     $$('.clip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.slug === c.slug)); });
   }
   mPlay.addEventListener('click', function () {
     if (iv && !iv.muted) iv.muted = true;
-    mNote.hidden = true; mVid.hidden = false; mVid.src = 'assets/work-' + curClip.slug + '.mp4';
+    mNote.hidden = true; mVid.hidden = false; mVid.src = curClip.video || ('assets/work-' + curClip.slug + '.mp4');
     mVid.onplaying = function () { screen.classList.remove('idle'); mImg.hidden = true; mPlay.hidden = true; };
     var p = mVid.play(); if (p && p.catch) p.catch(function () {});
   });
@@ -1368,7 +1372,7 @@ window.CFY = {
     var list = $('#clips'); list.textContent = '';
     CLIPS.filter(function (c) { return filter === 'All' || c.group === filter; }).forEach(function (c) {
       var b = el('button', 'clip'); b.type = 'button'; b.dataset.slug = c.slug; b.setAttribute('aria-pressed', 'false'); b.setAttribute('data-cur', 'Load');
-      var img = el('img'); img.src = 'assets/work-' + c.slug + '.jpg'; img.alt = ''; img.loading = 'lazy'; img.width = 180; img.height = 320;
+      var img = el('img'); img.src = c.thumb || ('assets/work-' + c.slug + '.jpg'); img.alt = ''; img.loading = 'lazy'; img.width = 180; img.height = 320;
       var box = el('span'); box.appendChild(el('b', '', c.title)); box.appendChild(el('small', '', c.kind + ' / ' + c.len));
       b.appendChild(img); b.appendChild(box);
       b.addEventListener('click', function () {
