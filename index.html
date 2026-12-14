@@ -128,9 +128,9 @@ nav.main a{white-space:nowrap}
   position:relative;isolation:isolate;overflow:hidden;min-height:max(560px,calc(100svh - var(--dock)));display:flex;align-items:center;background:#0B0A12}
 .scene{position:absolute;inset:0;z-index:-1}
 .intro{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-/* intro film from YouTube: the player fills the hero like object-fit:cover; 80px top and bottom are cut off so the YouTube title and logo stay hidden */
+/* intro film from YouTube: the player fills the hero like object-fit:cover, with the whole frame showing */
 .intro{overflow:hidden;container-type:size;background:#0B0A12}
-.intro iframe{position:absolute;top:50%;left:50%;width:calc((max(100cqh,56.25cqw) + 160px) * 16 / 9);height:calc(max(100cqh,56.25cqw) + 160px);transform:translate(-50%,-50%);border:0;pointer-events:none}
+.intro iframe{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;pointer-events:none}
 .intro-cover{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;transition:opacity .8s ease}
 .intro-cover.off{opacity:0}
 .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,10,18,.78) 0%,rgba(11,10,18,.45) 45%,rgba(11,10,18,.08) 75%),linear-gradient(0deg,rgba(11,10,18,.7),rgba(11,10,18,0) 35%),linear-gradient(180deg,rgba(11,10,18,.55),rgba(11,10,18,0) 22%)}
@@ -776,7 +776,7 @@ To change the film, put the new YouTube video id in data-yt above and in the two
 (function () {
 var box = document.getElementById('introVideo'), cover = document.getElementById('introCover');
 if (!box) return;
-var ID = box.getAttribute('data-yt'), player = null, ready = false, paused = true, muted = true, startAt = 0, waiters = [];
+var ID = box.getAttribute('data-yt'), player = null, ready = false, paused = true, muted = true, startAt = 0, waiters = [], coverT = 0;
 function fire(n) { box.dispatchEvent(new Event(n)); }
 function drop() { waiters.forEach(function (w) { clearTimeout(w.t); }); waiters = []; }
 function arm(w) {
@@ -809,10 +809,11 @@ if (e.data === 1) {
 if (paused) { paused = false; fire('play'); }
 var m = player.isMuted(); if (m !== muted) { muted = m; fire('volumechange'); }
 var w = waiters; waiters = []; w.forEach(function (x) { clearTimeout(x.t); x.res(); });
-if (cover) cover.classList.add('off');
+/* YouTube shows its title and logo for the first seconds of play, so the still stays over them until then */
+if (cover) { clearTimeout(coverT); coverT = setTimeout(function () { if (!paused) cover.classList.add('off'); }, 3500); }
 } else if (e.data === 2) {
 if (!paused) { paused = true; fire('pause'); }
-if (cover) cover.classList.remove('off');
+if (cover) { clearTimeout(coverT); cover.classList.remove('off'); }
 } else if (e.data === 0) { player.seekTo(0, true); player.playVideo(); }
 }
 function make() {
