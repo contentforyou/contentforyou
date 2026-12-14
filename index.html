@@ -673,6 +673,10 @@ html .hero h1 .ln>span{text-wrap:balance}
 @media (max-width:480px){.pk .tag{position:static;justify-self:start;order:-1}}
 /* phones held sideways: the work film fits the short screen */
 @media (orientation:landscape) and (max-height:500px){.monitor{max-width:max(160px,calc((100svh - 90px) * 9 / 16))}}
+/* Work: a wide (16:9) film, such as a short film, turns the monitor into a landscape player */
+.screen.wide{aspect-ratio:16/9}
+@media (min-width:901px){.bin-wrap.wide{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr)}}
+html .bin-wrap.wide .monitor{max-width:100%}
 </style>
 </head>
 <body>
@@ -1352,7 +1356,7 @@ window.CFY = {
     curClip = c;
     screen.classList.add('idle');
     mVid.pause(); mVid.removeAttribute('src'); mVid.load(); mVid.hidden = true;
-    mImg.hidden = false; mImg.src = c.thumb || ('assets/work-' + c.slug + '.jpg'); screen.classList.toggle('wide', !!c.wide); mImg.alt = c.title + ', thumbnail';
+    mImg.hidden = false; mImg.src = c.thumb || ('assets/work-' + c.slug + '.jpg'); screen.classList.toggle('wide', !!c.wide); var bw = screen.closest('.bin-wrap'); if (bw) bw.classList.toggle('wide', !!c.wide); mImg.alt = c.title + ', thumbnail';
     mPlay.hidden = false; mPlay.setAttribute('aria-label', 'Play ' + c.title); mNote.hidden = true;
     $('#mTitle').textContent = c.title; $('#mMeta').textContent = c.kind + ' / ' + c.len; $('#mDesc').textContent = c.desc;
     $$('.clip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.slug === c.slug)); });
