@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Content For You</title>
-<meta name="claude:search" content="Portfolio website for Content For You, an AI film and content studio. It opens with a logo animation, then the intro film plays full screen behind the headline, then shows a wall of vertical ads with a player, eight services with delivery times, a night-time process section with live clocks, pricing in three currencies and a contact form. Light by default with a night mode button, and a timeline bar at the bottom that follows the scroll like a video editor.">
+<meta name="claude:search" content="Portfolio website for Content For You, an AI film and content studio. It opens with a logo animation, then the intro film plays full screen behind the headline, then shows a wall of vertical ads with a player, eight services with delivery times, a night-time process section with live clocks, packages that link to the client portal, where clients sign in and send a request, and a contact form. Light by default with a night mode button, and a timeline bar at the bottom that follows the scroll like a video editor.">
 <meta name="description" content="Content For You is an AI-powered film and content studio in Australia, WA. Films, series and commercials, directed by humans, for brands in New York, Europe and the UK.">
 <meta name="theme-color" content="#F4F3F8">
 <link rel="icon" href="assets/favicon.png" type="image/png">
@@ -237,6 +237,7 @@ It is laid out at twice the size and scaled down by half, because YouTube picks 
 .minfo p{color:#C9C5D8;font-size:.98rem;max-width:56ch}
 .bin{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1rem}
 .filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.clips .soon{padding:1.5rem .5rem;font-size:1.05rem}
 .fbtn{min-height:40px;padding:0 .95rem;border:1px solid var(--ui);border-radius:999px;background:transparent;color:var(--text);font:500 .88rem/1 var(--font-body);cursor:pointer}
 .fbtn:hover{border-color:var(--text)}
 .fbtn[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -743,8 +744,7 @@ html .bin-wrap.wide .monitor{max-width:100%}
       <a href="#work">Work</a>
       <a href="#services">Services</a>
       <a href="#process">Process</a>
-      <a href="#studio">Studio</a>
-      <a href="#pricing">Pricing</a>
+      <a href="#packages">Packages</a>
       <a class="nav-portal" href="portal/"><span class="np-l">Client portal</span><span class="np-s">Portal</span></a>
     </nav>
     <div class="acts">
@@ -759,7 +759,7 @@ html .bin-wrap.wide .monitor{max-width:100%}
   </div>
 </header>
 <div class="menu" id="menu">
-  <a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#studio">Studio</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a><a href="portal/">Client portal</a>
+  <a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#packages">Packages</a><a href="#contact">Contact</a><a href="portal/">Client portal</a>
 </div>
 
 <main>
@@ -980,53 +980,18 @@ var s = document.createElement('script'); s.src = 'https://www.youtube.com/ifram
   </div>
 </section>
 
-<!-- ===== Studio ===== -->
-<section class="sec" id="studio" aria-labelledby="studio-h">
+<!-- ===== Packages (no prices: requests go through the client portal) ===== -->
+<section class="sec paper" id="packages" aria-labelledby="pack-h">
   <div class="wrap">
     <header class="shead">
-      <h2 id="studio-h">Studio</h2>
-      <p class="tcl"><span class="tc" data-tc="studio">00:00:00:00</span><span>An AI studio with a human director on every project.</span></p>
-    </header>
-    <div class="studio-grid">
-      <article class="series" aria-labelledby="ns-h">
-        <span class="kind">Original series</span>
-        <h3 id="ns-h">Night Shift</h3>
-        <p class="ep">Episode 1: The Flying Day</p>
-        <p>An emotional series about Ellie and Kavi.</p>
-        <dl>
-          <dt>Format</dt><dd>2–5 min per episode</dd>
-          <dt>Season 1</dt><dd>6 episodes, one a week</dd>
-          <dt>Status</dt><dd>Episode 1 in production</dd>
-        </dl>
-        <a class="btn" href="#contact" data-need="Series" data-line="I would like to get Episode 2 of Night Shift first." data-cur="Go">Get Episode 2 first</a>
-      </article>
-      <div class="about">
-        <h3>Tools are not the story.</h3>
-        <p>We work from Australia, WA for clients in New York, London and Berlin. A real director shapes every project, from the first line to the last frame.</p>
-        <ul class="values">
-          <li><b>Soul</b><span>A story first. Tools second.</span></li>
-          <li><b>Craft</b><span>A person checks every frame.</span></li>
-          <li><b>Speed</b><span>A first script within a day.</span></li>
-          <li><b>Honesty</b><span>AI disclosure on every delivery.</span></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Pricing ===== -->
-<section class="sec paper" id="pricing" aria-labelledby="price-h">
-  <div class="wrap">
-    <header class="shead">
-      <h2 id="price-h">Pricing</h2>
-      <p class="tcl"><span class="tc" data-tc="pricing">00:00:00:00</span><span>Packages with a range. You get a quote with your script.</span></p>
+      <h2 id="pack-h">Packages</h2>
+      <p class="tcl"><span class="tc" data-tc="packages">00:00:00:00</span><span>Every project is quoted individually.</span></p>
     </header>
     <div class="pricebar">
-      <p id="pcNote">Shown in your likely currency. Change it any time.</p>
-      <div class="cur-sw" id="curSw" role="radiogroup" aria-label="Currency"></div>
+      <p>Sign in to the client portal and tell us what you need. We reply with a quote for your project.</p>
+      <a class="btn" href="portal/?request=1" data-cur="Go">Sign in and send a request</a>
     </div>
     <div class="pgrid" id="pgrid"></div>
-    <div class="pnote" id="pnote"></div>
     <ul class="trust">
       <li><b>Licensed tools only</b><span>Every tool we use has a license that covers commercial work.</span></li>
       <li><b>AI disclosure included</b><span>Disclosure text for the EU AI Act, Article 50, and New York's synthetic performer law.</span></li>
@@ -1149,7 +1114,6 @@ window.CFY = {
   window.CFYSmooth = { stop: function () { running = false; } };
 })();
 </script>
-<script src="prices.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1209,7 +1173,7 @@ window.CFY = {
   });
 
   /* ---------- timeline dock ---------- */
-  var CH = [['home', 'Home'], ['work', 'Work'], ['services', 'Services'], ['process', 'Process'], ['studio', 'Studio'], ['pricing', 'Pricing'], ['contact', 'Contact']];
+  var CH = [['home', 'Home'], ['work', 'Work'], ['services', 'Services'], ['process', 'Process'], ['packages', 'Packages'], ['contact', 'Contact']];
   var secs = CH.map(function (c) { return document.getElementById(c[0]); });
   var TOTAL = 90;                       // the whole page is about 1:30 of "film"
   var track = $('#dtrack'), scrub = $('#dscrub'), fill = $('#dfill'), head = $('#dhead'), dockTc = $('#dockTc'), dchap = $('#dchap');
@@ -1338,19 +1302,20 @@ window.CFY = {
 
   /* ---------- work: monitor and clip bin ---------- */
   var CLIPS = [
-    // Each clip uses assets/work-<slug>.jpg and assets/work-<slug>.mp4. Filters are built from "group".
+    // Each clip uses assets/work-<slug>.jpg and assets/work-<slug>.mp4. "group" must be one of GROUPS below.
     // A clip can name its own files with "thumb" and "video"; "wide: true" shows a 16:9 film whole in the monitor.
-    { slug: 'jewel-frog', title: 'The Frog Prince', group: 'Jewellery', kind: 'Jewellery commercial', len: '0:24', desc: 'A fairytale spot for a sapphire ring, set by a forest pond.' },
-    { slug: 'jewel-befana', title: 'La Befana', group: 'Jewellery', kind: 'Jewellery commercial', len: '0:25', desc: 'Italian folklore for a luxury jeweller. The Befana visits at night, and the gift is a sapphire bracelet.' },
-    { slug: 'jewel-ugc', title: 'The Necklace', group: 'UGC', kind: 'UGC-style ad', len: '0:20', desc: 'A selfie-style reaction video for a sapphire necklace, made to feel filmed at home.' },
-    { slug: 'nails-office', title: 'Office Drama', group: 'Nail art', kind: 'Nail art commercial', len: '0:25', desc: 'A cinematic office comedy-drama that ends on the nails.' },
-    { slug: 'nails-cafe', title: 'Bookshop Café', group: 'Nail art', kind: 'Nail art commercial', len: '0:25', desc: 'A cosy lifestyle spot: coffee, an old book and a pressed flower.' },
-    { slug: 'nails-ballroom', title: 'The Ballroom', group: 'Nail art', kind: 'Nail art commercial', len: '0:25', desc: 'An elegant, romantic spot in a candle-lit ballroom.' },
-    { slug: 'nails-paris', title: 'A Day in Paris', group: 'Nail art', kind: 'Nail art commercial', len: '0:25', desc: 'A natural lifestyle spot that follows one hand through a day in Paris.' },
-    { slug: 'xmas-nails', title: 'Christmas Nails', group: 'Seasonal', kind: 'Social clip', len: '0:09', desc: 'A short holiday nail reveal for social.' },
-    { slug: 'xmas-baking', title: 'Christmas Baking', group: 'Seasonal', kind: 'Social clip', len: '0:19', desc: 'A holiday baking clip for social.' },
-    { slug: 'intro-film', title: 'Studio Intro', group: 'Short film', kind: 'Short film', len: '1:12', desc: 'The first Content For You intro film: a short cinematic piece made with AI and directed by people.', thumb: 'assets/intro-poster.jpg', video: 'assets/intro.mp4', wide: true }
+    { slug: 'jewel-frog', title: 'The Frog Prince', group: 'AI Commercial', kind: 'Jewellery commercial', len: '0:24', desc: 'A fairytale spot for a sapphire ring, set by a forest pond.' },
+    { slug: 'jewel-befana', title: 'La Befana', group: 'AI Commercial', kind: 'Jewellery commercial', len: '0:25', desc: 'Italian folklore for a luxury jeweller. The Befana visits at night, and the gift is a sapphire bracelet.' },
+    { slug: 'jewel-ugc', title: 'The Necklace', group: 'Social Media', kind: 'UGC-style ad', len: '0:20', desc: 'A selfie-style reaction video for a sapphire necklace, made to feel filmed at home.' },
+    { slug: 'nails-office', title: 'Office Drama', group: 'AI Commercial', kind: 'Nail art commercial', len: '0:25', desc: 'A cinematic office comedy-drama that ends on the nails.' },
+    { slug: 'nails-cafe', title: 'Bookshop Café', group: 'AI Commercial', kind: 'Nail art commercial', len: '0:25', desc: 'A cosy lifestyle spot: coffee, an old book and a pressed flower.' },
+    { slug: 'nails-ballroom', title: 'The Ballroom', group: 'AI Commercial', kind: 'Nail art commercial', len: '0:25', desc: 'An elegant, romantic spot in a candle-lit ballroom.' },
+    { slug: 'nails-paris', title: 'A Day in Paris', group: 'AI Commercial', kind: 'Nail art commercial', len: '0:25', desc: 'A natural lifestyle spot that follows one hand through a day in Paris.' },
+    { slug: 'xmas-nails', title: 'Christmas Nails', group: 'Social Media', kind: 'Social clip', len: '0:09', desc: 'A short holiday nail reveal for social.' },
+    { slug: 'xmas-baking', title: 'Christmas Baking', group: 'Social Media', kind: 'Social clip', len: '0:19', desc: 'A holiday baking clip for social.' },
+    { slug: 'intro-film', title: 'Studio Intro', group: 'AI Cinema', kind: 'Short film', len: '1:12', desc: 'The first Content For You intro film: a short cinematic piece made with AI and directed by people.', thumb: 'assets/intro-poster.jpg', video: 'assets/intro.mp4', wide: true }
   ];
+  var GROUPS = ['Social Media', 'AI Cinema', 'AI Education', 'AI Commercial'];   // filter buttons, in this order
   var screen = $('#screen'), mImg = $('#mImg'), mVid = $('#mVid'), mPlay = $('#mPlay'), mNote = $('#mNote');
   var curClip = null, filter = 'All';
 
@@ -1376,7 +1341,9 @@ window.CFY = {
 
   function renderClips() {
     var list = $('#clips'); list.textContent = '';
-    CLIPS.filter(function (c) { return filter === 'All' || c.group === filter; }).forEach(function (c) {
+    var shown = CLIPS.filter(function (c) { return filter === 'All' || c.group === filter; });
+    if (!shown.length) list.appendChild(el('p', 'soon', filter + ' clips are coming soon.'));
+    shown.forEach(function (c) {
       var b = el('button', 'clip'); b.type = 'button'; b.dataset.slug = c.slug; b.setAttribute('aria-pressed', 'false'); b.setAttribute('data-cur', 'Load');
       var img = el('img'); img.src = c.thumb || ('assets/work-' + c.slug + '.jpg'); img.alt = ''; img.loading = 'lazy'; img.width = 180; img.height = 320;
       var box = el('span'); box.appendChild(el('b', '', c.title)); box.appendChild(el('small', '', c.kind + ' / ' + c.len));
@@ -1390,8 +1357,7 @@ window.CFY = {
     });
   }
   (function buildFilters() {
-    var groups = ['All'];
-    CLIPS.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });   // only groups that have a clip
+    var groups = ['All'].concat(GROUPS);
     var box = $('#filters');
     groups.forEach(function (g) {
       var b = el('button', 'fbtn', g); b.type = 'button'; b.setAttribute('aria-pressed', String(g === filter));
@@ -1469,71 +1435,25 @@ window.CFY = {
   }
   tickClocks(); setInterval(tickClocks, 1000);
 
-  /* ---------- pricing: three currencies, chosen from the visitor's time zone ---------- */
-  var P = window.CFY_PRICES || { packages: [] };
-  /* only currencies that have a price for every package are offered */
-  var CURS = ['USD', 'EUR', 'GBP'].filter(function (c) { return P.packages.every(function (k) { return k.price && k.price[c] && k.price[c][0] != null; }); });
-  if (!CURS.length) CURS = ['USD'];
-  var EUR_ZONES = /^Europe\/(Berlin|Paris|Rome|Madrid|Amsterdam|Brussels|Vienna|Dublin|Lisbon|Helsinki|Athens|Luxembourg|Malta|Tallinn|Riga|Vilnius|Bratislava|Ljubljana|Zagreb|Busingen)$/;
-  function guessCurrency() {
-    var tz = '', langs = navigator.languages || [navigator.language || ''];
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    if (/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/.test(tz)) return 'GBP';
-    if (EUR_ZONES.test(tz)) return 'EUR';
-    if (/^Europe\//.test(tz)) return 'EUR';
-    if (/^(America|US)\//.test(tz)) return 'USD';
-    var region = ((langs[0] || '').split('-')[1] || '').toUpperCase();
-    if (region === 'GB') return 'GBP';
-    if (/^(DE|FR|IT|ES|NL|BE|AT|IE|PT|FI|GR)$/.test(region)) return 'EUR';
-    return 'USD';
-  }
-  var money = guessCurrency();
-  if (CURS.indexOf(money) < 0) money = CURS[0];
-  function fmt(c, n) { return new Intl.NumberFormat('en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n); }
-
-  function renderPrices() {
-    var grid = $('#pgrid'), fell = false;
-    grid.textContent = '';
-    P.packages.forEach(function (k) {
-      var pr = k.price && k.price[money], use = money;
-      if (!pr || pr[0] == null || pr[1] == null) { pr = k.price.USD; use = 'USD'; fell = true; }
-      var card = el('article', 'pk' + (k.popular ? ' pop' : ''));
-      if (k.popular) card.appendChild(el('span', 'tag', 'Most popular'));
-      card.appendChild(el('h3', '', k.name));
-      card.appendChild(el('div', 'amt', fmt(use, pr[0]) + ' – ' + fmt(use, pr[1])));
-      card.appendChild(el('div', 'unit', use + (k.per ? ' per ' + k.per : '')));
-      card.appendChild(el('p', '', k.includes));
-      grid.appendChild(card);
-    });
-    var custom = el('article', 'pk custom');
-    custom.appendChild(el('h3', '', 'Something else?'));
-    custom.appendChild(el('p', '', 'Tell us what you have in mind and we will quote it.'));
-    var a = el('a', 'btn ghost sm', 'Ask for a custom quote'); a.href = '#contact'; a.dataset.need = 'Other'; custom.appendChild(a);
-    grid.appendChild(custom);
-
-    var note = $('#pnote'); note.textContent = '';
-    if (P.vatNote) note.appendChild(el('span', '', P.vatNote));
-    if (fell) note.appendChild(el('span', '', 'Some packages have no ' + money + ' price yet, so they show USD.'));
-    if (P.draft) { var d = el('span', 'sample-note', 'Draft prices. The EUR and GBP amounts are placeholders.'); d.style.display = 'inline-flex'; note.appendChild(d); }
-    $('#pcNote').textContent = CURS.length > 1 ? 'Showing prices in ' + money + '. Change the currency any time.' : 'Prices are in ' + money + '.';
-    $('#curSw').style.display = CURS.length < 2 ? 'none' : '';
-    $$('#curSw button').forEach(function (b) { var on = b.dataset.c === money; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-  }
-  (function buildSwitch() {
-    var sw = $('#curSw');
-    CURS.forEach(function (c) {
-      var b = el('button', '', c); b.type = 'button'; b.dataset.c = c; b.setAttribute('role', 'radio');
-      b.addEventListener('click', function () { money = c; renderPrices(); });
-      b.addEventListener('keydown', function (e) {
-        var i = CURS.indexOf(money), n = null;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = CURS[(i + 1) % CURS.length];
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = CURS[(i + CURS.length - 1) % CURS.length];
-        if (n) { e.preventDefault(); money = n; renderPrices(); $('#curSw [data-c="' + n + '"]').focus(); }
-      });
-      sw.appendChild(b);
-    });
-  })();
-  renderPrices();
+  /* ---------- packages: no prices here, each card opens a request in the client portal ---------- */
+  /* "need" must match an option in the request form in portal/index.html */
+  var PACKAGES = [
+    { name: 'Starter Ad', need: 'Starter Ad', includes: 'One 15–30 s ad, 3 formats, voice-over, 2 revisions', popular: true },
+    { name: 'Social Pack', need: 'Social Pack', includes: '10–20 clips in 9:16 and 1:1, captions, music' },
+    { name: 'Brand Film', need: 'Brand Film', includes: '60–120 s, script, score, voice-over, 3 cutdowns' },
+    { name: 'Short Film or Episode', need: 'Short Film or Episode', includes: 'Short film up to 10 min, or an episode of 2–5 min. Characters, dialogue, sound design' },
+    { name: 'Monthly Retainer', need: 'Monthly Retainer', includes: 'Ongoing content, priority slots, strategy call' },
+    { name: 'Something else?', need: 'Other', includes: 'Tell us what you have in mind and we will quote it.', custom: true }
+  ];
+  PACKAGES.forEach(function (k) {
+    var card = el('article', 'pk' + (k.popular ? ' pop' : '') + (k.custom ? ' custom' : ''));
+    if (k.popular) card.appendChild(el('span', 'tag', 'Most popular'));
+    card.appendChild(el('h3', '', k.name));
+    card.appendChild(el('p', '', k.includes));
+    var a = el('a', 'btn ghost sm', 'Request a quote'); a.href = 'portal/?request=' + encodeURIComponent(k.need);
+    a.setAttribute('aria-label', 'Request a quote: ' + k.name.replace('?', '')); card.appendChild(a);
+    $('#pgrid').appendChild(card);
+  });
 
   /* ---------- contact ---------- */
   var C = CFG.contact || {};
