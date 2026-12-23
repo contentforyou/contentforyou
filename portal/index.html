@@ -113,17 +113,55 @@ textarea.fld{resize:vertical}
   <form class="card" onsubmit="return false">
     <div>
       <div class="eyebrow">Client portal</div>
-      <h1 style="margin:10px 0 6px;font-size:30px;line-height:1.1">Sign in to see your videos</h1>
-      <p class="muted" style="margin:0;font-size:15px">Sign in with the Gmail or Google account we sent your draft to.</p>
+      <h1 style="margin:10px 0 6px;font-size:30px;line-height:1.1">Sign in to your portal</h1>
+      <p class="muted" style="margin:0;font-size:15px">Use your Google account to send us a project request or to watch your drafts. We then email you a one-time code.</p>
     </div>
     <button type="button" class="btn gbtn" id="gSign">
       <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;stroke:none"><path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.6z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.8 9.4 6 12 6z" fill="#EA4335"/></svg>
       Sign in with Google
     </button>
     <p class="err" id="loginErr" role="alert"></p>
-    <p class="muted" style="margin:4px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px">Only the email we shared your draft with can see it. Wrong account? Sign in again and choose the right one.</p>
+    <p class="muted" style="margin:4px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px">Waiting for a draft? Use the email we shared it with, because only that email can see it. Wrong account? Sign in again and choose the right one.</p>
   </form>
   <a href="../" class="muted" style="font-size:14px">Back to contentforyou.com.au</a>
+</div>
+
+<!-- Step 2: code sent by email -->
+<div id="vCode" class="login" hidden>
+  <a href="../"><img src="../assets/cfy-logo-dark.png" alt="Content For You"></a>
+  <form class="card" id="cForm" novalidate>
+    <div>
+      <div class="eyebrow">Step 2 of 2</div>
+      <h1 style="margin:10px 0 6px;font-size:30px;line-height:1.1">Check your email</h1>
+      <p class="muted" style="margin:0;font-size:15px">Enter the code we sent to <b id="cMail" style="overflow-wrap:anywhere"></b>.</p>
+    </div>
+    <div><label class="lbl" for="cCode">Code</label><input id="cCode" class="fld" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" style="font:500 22px/1.2 var(--mono);letter-spacing:.2em;margin-top:6px"></div>
+    <p class="err" id="cErr" role="alert"></p>
+    <button type="submit" class="btn pri" id="cGo">Verify and sign in</button>
+    <div class="acts"><button type="button" class="btn out sm" id="cAgain">Send a new code</button><button type="button" class="btn ghost sm" id="cOther">Use another account</button></div>
+    <p class="muted" id="cNote" role="status" style="margin:0;font-size:13px">It can take a minute. Check your spam folder too.</p>
+  </form>
+</div>
+
+<!-- First sign-in: account details -->
+<div id="vProfile" class="login" hidden>
+  <a href="../"><img src="../assets/cfy-logo-dark.png" alt="Content For You"></a>
+  <form class="card" id="aForm" novalidate>
+    <div>
+      <div class="eyebrow">New account</div>
+      <h1 style="margin:10px 0 6px;font-size:30px;line-height:1.1">Your details</h1>
+      <p class="muted" style="margin:0;font-size:15px">We need these once, to set up your client portal.</p>
+    </div>
+    <div><label class="lbl" for="aCountry">Select your country</label><select id="aCountry" class="fld" autocomplete="country" required aria-describedby="aErr"></select></div>
+    <div><label class="lbl" for="aName">Name</label><input id="aName" class="fld" type="text" autocomplete="name" maxlength="120" required aria-describedby="aErr"></div>
+    <div><label class="lbl" for="aEmail">Email</label><input id="aEmail" class="fld" type="email" readonly required aria-describedby="aEmailNote"><p class="muted" id="aEmailNote" style="margin:6px 0 0;font-size:13px">The account you signed in with.</p></div>
+    <div><label class="lbl" for="aPhone">Phone</label><input id="aPhone" class="fld" type="tel" autocomplete="tel" maxlength="40" placeholder="With your country code, like +61" required aria-describedby="aErr"></div>
+    <div><label class="lbl" for="aAbn">ABN (optional)</label><input id="aAbn" class="fld" type="text" inputmode="numeric" maxlength="20" placeholder="11 digits" aria-describedby="aErr"></div>
+    <p class="err" id="aErr" role="alert"></p>
+    <button type="submit" class="btn pri" id="aGo">Create my portal</button>
+    <button type="button" class="btn ghost sm" id="aOther">Use another account</button>
+    <p class="muted" style="margin:0;font-size:13px">We use these details to manage your projects and to contact you. Read the <a href="../privacy.html">privacy policy</a>.</p>
+  </form>
 </div>
 
 <!-- Signed in -->
@@ -137,7 +175,7 @@ textarea.fld{resize:vertical}
 
   <!-- client view -->
   <main class="wrap main" id="vClient" hidden>
-    <nav class="plist" aria-label="Your projects"><h2>Your projects</h2><div id="plist" style="display:flex;flex-direction:column;gap:10px"></div></nav>
+    <nav class="plist" aria-label="Your projects"><h2>Your projects</h2><div id="plist" style="display:flex;flex-direction:column;gap:10px"></div><button type="button" class="btn pri" id="newReq">New request</button></nav>
     <section class="card pview" id="pview" aria-live="polite"></section>
   </main>
 
@@ -222,6 +260,14 @@ const fmtStamp = (d) => new Date(d).toLocaleString('en-AU', { day: 'numeric', mo
 
 let user = null, projects = [], current = null, panel = '', sent = '', adminMode = false;
 
+/* ---------- new request: the main site links here with ?request=<package> ---------- */
+const NEEDS = ['Starter Ad', 'Social Pack', 'Brand Film', 'Short Film or Episode', 'Monthly Retainer', 'Animation', 'Music video', 'Website', 'Social media management', 'Other'];
+/* the choice is kept for this tab, because Google sign-in returns without the ?request part */
+const store = { get: () => { try { return sessionStorage.getItem('cfyReq'); } catch (e) { return null; } }, set: (v) => { try { v ? sessionStorage.setItem('cfyReq', v) : sessionStorage.removeItem('cfyReq'); } catch (e) {} } };
+const asked = new URLSearchParams(location.search).get('request');
+if (asked) store.set(asked);
+let requesting = !!(asked || store.get());
+
 /* ---------- sign in ---------- */
 $('#gSign').addEventListener('click', async () => {
   $('#loginErr').textContent = '';
@@ -231,12 +277,94 @@ $('#gSign').addEventListener('click', async () => {
 $('#signOut').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(PORTAL_URL); });
 $('#toggleAdmin').addEventListener('click', () => { adminMode = !adminMode; route(); });
 
-sb.auth.onAuthStateChange((_e, session) => { const u = session?.user || null; if ((u && u.id) !== (user && user.id)) { user = u; adminMode = isAdmin(); route(); } });
+/* Two steps: Google first, then a code sent to the same email. A session counts as signed in only when its
+   token says a code was used ("otp"). The database checks the same thing, so skipping this page shows no data. */
+let pending = null;
+const usedCode = (session) => {
+  try {
+    const b = session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(b)).amr || []).some((m) => (m.method || m) === 'otp');
+  } catch (e) { return false; }
+};
+function applySession(session) {
+  const full = session && usedCode(session) ? session.user : null;
+  const wait = session && !full ? session.user : null;
+  if ((full && full.id) === (user && user.id) && (wait && wait.id) === (pending && pending.id)) { if (!full && !wait) route(); return; }
+  user = full; pending = wait; adminMode = isAdmin(); route();
+  if (pending) startCode();
+}
+/* setTimeout: Supabase calls must not run inside this callback */
+sb.auth.onAuthStateChange((_e, session) => { setTimeout(() => applySession(session), 0); });
+
+const WAIT = 60; let tick = 0;
+const lastSent = (v) => { const k = 'cfyCode:' + pending.id; try { if (v !== undefined) sessionStorage.setItem(k, v); return Number(sessionStorage.getItem(k)) || 0; } catch (e) { return v || 0; } };
+function cooldown() {
+  clearInterval(tick);
+  const until = Date.now() + WAIT * 1000;
+  const show = () => { const n = Math.ceil((until - Date.now()) / 1000), b = $('#cAgain'); b.disabled = n > 0; b.textContent = n > 0 ? `Send a new code (${n} s)` : 'Send a new code'; if (n <= 0) clearInterval(tick); };
+  show(); tick = setInterval(show, 1000);
+}
+function startCode() {
+  $('#cMail').textContent = pending.email; $('#cErr').textContent = ''; $('#cCode').value = ''; $('#cCode').focus();
+  if (Date.now() - lastSent() > WAIT * 1000) sendCode(); else cooldown();   // a page reload does not send a second code
+}
+async function sendCode() {
+  $('#cErr').textContent = ''; cooldown();
+  const { error } = await sb.auth.signInWithOtp({ email: pending.email, options: { shouldCreateUser: false } });
+  if (error) { $('#cErr').textContent = error.status === 429 ? 'Too many codes were requested. Please wait a few minutes and try again.' : `We could not send the code. Please try again, or email ${ADMIN_EMAIL}.`; return; }
+  lastSent(Date.now());
+}
+$('#cAgain').addEventListener('click', async () => { await sendCode(); if (!$('#cErr').textContent) $('#cNote').textContent = 'We sent a new code. Only the newest code works.'; });
+$('#cOther').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(PORTAL_URL); });
+$('#cForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const token = $('#cCode').value.replace(/\D/g, ''), btn = $('#cGo');
+  if (token.length < 6) { $('#cErr').textContent = 'Please enter the full code from the email.'; $('#cCode').focus(); return; }
+  btn.disabled = true; $('#cErr').textContent = '';
+  const { data, error } = await sb.auth.verifyOtp({ email: pending.email, token, type: 'email' });
+  btn.disabled = false;
+  if (error || !data.session) { $('#cErr').textContent = 'That code is wrong or has expired. Check it, or send a new one.'; $('#cCode').select(); return; }
+  clearInterval(tick); applySession(data.session);
+});
 const isAdmin = () => !!user && (user.email || '').toLowerCase() === ADMIN_EMAIL;
 
+/* ---------- account details: asked once, kept with the client's own account ---------- */
+const profile = () => user?.user_metadata?.cfy_profile || null;
+const COUNTRIES = ('AD AE AF AG AI AL AM AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW').split(' ');
+function showProfile() {
+  const sel = $('#aCountry');
+  if (!sel.options.length) {
+    const names = new Intl.DisplayNames(['en'], { type: 'region' });
+    sel.innerHTML = '<option value="">Please select</option>' + COUNTRIES.map((c) => names.of(c)).sort((a, b) => a.localeCompare(b)).map((n) => `<option>${esc(n)}</option>`).join('');
+  }
+  $('#aName').value = user.user_metadata?.full_name || ''; $('#aEmail').value = user.email; $('#aErr').textContent = '';
+}
+/* the official ABN check: weights, first digit minus 1, sum divides by 89 */
+const abnOk = (d) => /^\d{11}$/.test(d) && [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19].reduce((t, w, i) => t + w * (Number(d[i]) - (i ? 0 : 1)), 0) % 89 === 0;
+$('#aOther').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(PORTAL_URL); });
+$('#aForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('#aErr'), btn = $('#aGo');
+  const country = $('#aCountry').value, name = $('#aName').value.trim(), phone = $('#aPhone').value.trim(), abn = $('#aAbn').value.replace(/\s/g, '');
+  const miss = !country ? ['#aCountry', 'Please select your country.'] : !name ? ['#aName', 'Please enter your name.']
+    : !/^\+?\d{7,15}$/.test(phone.replace(/[\s().-]/g, '')) ? ['#aPhone', 'Please enter your phone number, with your country code.']
+    : abn && !abnOk(abn) ? ['#aAbn', 'Please check the ABN, or leave it empty.'] : null;
+  if (miss) { err.textContent = miss[1]; $(miss[0]).focus(); return; }
+  err.textContent = ''; btn.disabled = true;
+  const { data, error } = await sb.auth.updateUser({ data: { cfy_profile: { country, name, phone, abn } } });
+  btn.disabled = false;
+  if (error) { err.textContent = 'Your details were not saved. Please try again.'; return; }
+  user = data.user;
+  fetch(NOTIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ _subject: `Portal: New client · ${name}`, _template: 'table', name, email: user.email, Phone: phone, Country: country, ABN: abn || '-' }) }).catch(() => {});
+  route();
+});
+
 async function route() {
-  $('#vLogin').hidden = !!user; $('#vApp').hidden = !user;
+  const setup = !!user && !isAdmin() && !profile();
+  $('#vLogin').hidden = !!(user || pending); $('#vCode').hidden = !pending; $('#vProfile').hidden = !setup; $('#vApp').hidden = !user || setup;
   if (!user) return;
+  if (setup) { showProfile(); return; }
   $('#whoEmail').textContent = user.email;
   $('#toggleAdmin').hidden = !isAdmin();
   $('#toggleAdmin').textContent = adminMode ? 'Client view' : 'Admin';
@@ -255,16 +383,58 @@ async function loadProjects() {
 
 /* ---------- client view ---------- */
 function renderClient() {
-  $('#plist').innerHTML = projects.map((p) => `<button type="button" class="pbtn" data-id="${p.id}" aria-current="${p.id === current}"><b>${esc(p.title)}</b><span class="pill st-${p.status}">${STATUS[p.status]}</span></button>`).join('')
+  $('#plist').innerHTML = projects.map((p) => `<button type="button" class="pbtn" data-id="${p.id}" aria-current="${!requesting && p.id === current}"><b>${esc(p.title)}</b><span class="pill st-${p.status}">${STATUS[p.status]}</span></button>`).join('')
     || '<p class="muted" style="margin:0">No projects yet.</p>';
-  $('#plist').querySelectorAll('.pbtn').forEach((b) => b.addEventListener('click', () => { current = b.dataset.id; panel = ''; sent = ''; renderClient(); }));
+  $('#plist').querySelectorAll('.pbtn').forEach((b) => b.addEventListener('click', () => { current = b.dataset.id; panel = ''; sent = ''; requesting = false; store.set(''); renderClient(); }));
   const p = projects.find((x) => x.id === current);
+  $('#newReq').hidden = requesting;
+  if (requesting) { renderRequest(); return; }
   if (!p) {
-    $('#pview').innerHTML = `<div class="empty"><h1 style="font-size:28px;margin-bottom:8px">No videos for ${esc(user.email)} yet</h1><p class="muted" style="margin:0">When your draft is ready we share it with this email. Signed in with the wrong account? <a href="#" id="switchAcc">Sign in with another account</a>.</p></div>`;
+    $('#pview').innerHTML = `<div class="empty"><h1 style="font-size:28px;margin-bottom:8px">No videos for ${esc(user.email)} yet</h1><p class="muted" style="margin:0">Want to start a project? <a href="#" id="startReq">Send us a request</a>. When your draft is ready we share it with this email. Signed in with the wrong account? <a href="#" id="switchAcc">Sign in with another account</a>.</p></div>`;
+    $('#startReq').addEventListener('click', (e) => { e.preventDefault(); openRequest(); });
     $('#switchAcc').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.replace(PORTAL_URL); });
     return;
   }
   renderProject(p);
+}
+
+function openRequest() { requesting = true; renderClient(); const f = $('#rNeed'); if (f) f.focus(); }
+$('#newReq').addEventListener('click', openRequest);
+
+function renderRequest() {
+  const want = store.get();
+  $('#pview').innerHTML = `<form id="rForm" novalidate style="flex:1 1 100%;max-width:640px;display:flex;flex-direction:column;gap:18px">
+      <div><h1 style="font-size:30px;line-height:1.1;margin-bottom:8px">Send a project request</h1><p class="muted" style="margin:0">Tell us what you need. We reply with a quote to ${esc(user.email)}.</p></div>
+      <div class="row2"><div><label class="lbl" for="rName">Name</label><input id="rName" class="fld" type="text" autocomplete="name" maxlength="120" value="${esc(profile()?.name || user.user_metadata?.full_name || '')}"></div>
+      <div><label class="lbl" for="rPhone">Phone / WhatsApp (optional)</label><input id="rPhone" class="fld" type="tel" autocomplete="tel" maxlength="40" placeholder="With your country code" value="${esc(profile()?.phone || '')}"></div></div>
+      <div><label class="lbl" for="rNeed">What do you need?</label><select id="rNeed" class="fld"><option value="">Please select</option>${NEEDS.map((n) => `<option${n === want ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div><label class="lbl" for="rMsg">Tell us about the project</label><textarea id="rMsg" class="fld" rows="5" maxlength="4000" placeholder="The idea, where it will be shown, and when you need it."></textarea></div>
+      <p class="muted" style="margin:0;font-size:13px">We use these details to reply to your request. Read the <a href="../privacy.html">privacy policy</a>.</p>
+      <p class="err" id="rErr" role="alert"></p>
+      <div class="acts"><button type="submit" class="btn pri" id="rSend">Send request</button><button type="button" class="btn ghost" id="rCancel">Cancel</button></div>
+    </form>`;
+  $('#rCancel').addEventListener('click', () => { requesting = false; store.set(''); renderClient(); });
+  $('#rForm').addEventListener('submit', sendRequest);
+}
+
+async function sendRequest(e) {
+  e.preventDefault();
+  const err = $('#rErr'), btn = $('#rSend');
+  const name = $('#rName').value.trim(), need = $('#rNeed').value, msg = $('#rMsg').value.trim();
+  const miss = !name ? ['#rName', 'Please enter your name.'] : !need ? ['#rNeed', 'Please choose what you need.'] : !msg ? ['#rMsg', 'Please tell us about the project.'] : null;
+  if (miss) { err.textContent = miss[1]; $(miss[0]).focus(); return; }
+  err.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const res = await fetch(NOTIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: `Portal: New request · ${need} · ${name}`, _template: 'table', name, email: user.email, Phone: $('#rPhone').value.trim() || '-', Country: profile()?.country || '-', ABN: profile()?.abn || '-', Service: need, Request: msg }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || String(j.success) === 'false') throw new Error('not sent');
+  } catch (x) {
+    btn.disabled = false; btn.textContent = 'Send request';
+    err.textContent = `Your request did not send. Please try again, or email ${ADMIN_EMAIL}.`; return;
+  }
+  requesting = false; store.set(''); renderClient();
+  $('#pview').innerHTML = `<div class="empty" role="status"><h1 style="font-size:28px;margin-bottom:8px">Thank you. We have your request.</h1><p class="muted" style="margin:0">We will reply with a quote to ${esc(user.email)}.</p></div>`;
 }
 
 async function renderProject(p) {
@@ -593,7 +763,7 @@ $('#upForm').addEventListener('submit', async (e) => {
 
 /* start */
 const { data: { session } } = await sb.auth.getSession();
-user = session?.user || null; adminMode = isAdmin(); route();
+applySession(session);
 </script>
 </body>
 </html>
