@@ -48,6 +48,12 @@ textarea.fld{resize:vertical}
 .pill{display:inline-flex;font:600 12px/1 var(--body);border-radius:999px;padding:6px 10px}
 .st-review{background:#FFE4DA;color:#8A2A0E}.st-approved{background:#DCEFE3;color:#1C5B33}.st-changes{background:#E4E6F7;color:#2B3279}.st-meeting{background:#FFF1C9;color:#6B4E00}
 .rq-new{background:#FFE4DA;color:#8A2A0E}.rq-progress{background:#FFF1C9;color:#6B4E00}.rq-quoted{background:#E4E6F7;color:#2B3279}.rq-won{background:#DCEFE3;color:#1C5B33}.rq-closed{background:#E6E4EC;color:#4F4B60}
+.bell{position:relative}.bell>button b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--spark);color:var(--ink);font:700 12px/1 var(--body)}
+.notes{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(360px,calc(100vw - 48px));max-height:60vh;overflow:auto;background:var(--card);color:var(--text);border-radius:18px;box-shadow:var(--soft),0 0 0 1px var(--line);padding:8px}
+.notes button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:12px;border-radius:12px;font-size:14px;line-height:1.45}
+.notes button:hover{background:var(--bg)}.notes button:focus-visible{outline:3px solid var(--label);outline-offset:-3px}
+.notes button.un{background:#FFF1EB}.notes b{display:block}.notes small{color:var(--muted);font-size:13px}.notes p{margin:0;padding:12px;font-size:14px}
+@media (max-width:640px){.bell{position:static}.hdr .wrap{position:relative}.notes{right:24px}}
 .ref{font:500 13px/1.4 var(--mono);white-space:nowrap}
 .err{color:#B3261E;font-size:14px;margin:0}
 .ok{background:#DCEFE3;color:#1C5B33;border-radius:18px;padding:16px 20px;font-weight:600}
@@ -171,7 +177,7 @@ textarea.fld{resize:vertical}
   <header class="hdr" id="hdr">
     <div class="wrap">
       <a class="brand" href="./"><img id="logo" src="../assets/cfy-logo-dark.png" alt="Content For You"><span class="tag" id="hdrTag">Client portal</span></a>
-      <div class="who"><span id="whoEmail"></span><button type="button" class="btn out sm" id="toggleAdmin" hidden>Client view</button><button type="button" class="btn out sm" id="signOut">Sign out</button></div>
+      <div class="who"><span id="whoEmail"></span><div class="bell"><button type="button" class="btn out sm" id="bell" aria-expanded="false" aria-controls="notes">Notifications</button><div class="notes" id="notes" hidden></div></div><a class="btn out sm" href="../">Website</a><button type="button" class="btn out sm" id="toggleAdmin" hidden>Client view</button><button type="button" class="btn out sm" id="signOut">Sign out</button></div>
     </div>
   </header>
 
@@ -251,6 +257,8 @@ textarea.fld{resize:vertical}
 </div>
 
 <script type="module">
+/* the login is saved per address, so http and https must not be mixed */
+if (location.protocol === 'http:' && location.hostname === 'contentforyou.com.au') location.replace('https:' + location.href.slice(5));
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
 /* ---------- settings: public values, safe to be in the page ---------- */
@@ -286,7 +294,7 @@ $('#gSign').addEventListener('click', async () => {
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: PORTAL_URL, queryParams: { prompt: 'select_account' } } });
   if (error) $('#loginErr').textContent = 'Sign-in did not start. Please try again.';
 });
-$('#signOut').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(PORTAL_URL); });
+$('#signOut').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.replace(PORTAL_URL); });
 $('#toggleAdmin').addEventListener('click', () => { adminMode = !adminMode; route(); });
 
 /* Two steps: Google first, then a code sent to the same email. A session counts as signed in only when its
@@ -302,7 +310,7 @@ async function applySession(session) {
   const full = session && usedCode(session) ? session.user : null;
   const wait = session && !full ? session.user : null;
   if ((full && full.id) === (user && user.id) && (wait && wait.id) === (pending && pending.id)) { if (!full && !wait) route(); return; }
-  user = full; pending = wait; role = null; requests = [];
+  user = full; pending = wait; role = null; requests = []; viewReq = null; openReq = null;
   if (full) {
     const { data, error } = await sb.rpc('my_role');
     if (user !== full) return;   // signed out or changed account meanwhile
@@ -333,7 +341,7 @@ async function sendCode() {
   lastSent(Date.now());
 }
 $('#cAgain').addEventListener('click', async () => { await sendCode(); if (!$('#codeErr').textContent) $('#cNote').textContent = 'We sent a new code. Only the newest code works.'; });
-$('#cOther').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(PORTAL_URL); });
+$('#cOther').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.replace(PORTAL_URL); });
 $('#cForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const token = $('#cCode').value.replace(/\D/g, ''), btn = $('#cGo');
@@ -378,7 +386,7 @@ const fixPhone = (v) => {
 };
 /* the official ABN check: weights, first digit minus 1, sum divides by 89 */
 const abnOk = (d) => /^\d{11}$/.test(d) && [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19].reduce((t, w, i) => t + w * (Number(d[i]) - (i ? 0 : 1)), 0) % 89 === 0;
-$('#cdOther').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(PORTAL_URL); });
+$('#cdOther').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.replace(PORTAL_URL); });
 $('#cdForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = $('#cdErr'), btn = $('#cdGo');
@@ -418,6 +426,7 @@ async function loadProjects() {
   projects = error ? [] : data;
   const rq = await sb.from('requests').select('*').order('created_at', { ascending: false });
   requests = rq.error ? [] : rq.data; reqErr = rq.error ? 'Could not load the inquiries. Please reload the page.' : '';
+  await loadNotes();
   if (adminMode) { renderRequests(); if (isAdmin()) { await loadCustomers(); renderAdmin(); } } else { if (!current || !projects.find((p) => p.id === current)) current = projects[0]?.id || null; renderClient(); }
 }
 
@@ -443,6 +452,7 @@ function requestPanel(q) {
     <form id="rqForm" class="row2" style="align-items:flex-end">
       <div style="flex:0 1 190px"><label class="lbl" for="rqStatus">Status (the client sees this)</label><select id="rqStatus" class="fld">${Object.entries(RQ).map(([k, v]) => `<option value="${k}"${k === q.status ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
       <div style="flex:3 1 260px"><label class="lbl" for="rqNote">Note (only admins see this)</label><input id="rqNote" class="fld" type="text" maxlength="4000" autocomplete="off"></div>
+      <div style="flex:1 1 100%"><label class="lbl" for="rqMsg">Message to the client (they see this in the portal)</label><textarea id="rqMsg" class="fld" rows="2" maxlength="4000"></textarea></div>
       <button type="submit" class="btn dark" id="rqSave">Save</button>
     </form>
     <p class="err" id="rqErr" role="alert"></p>
@@ -451,30 +461,110 @@ function requestPanel(q) {
 async function loadLog(id) {
   const { data } = await sb.from('request_log').select('*').eq('request_id', id).order('created_at', { ascending: false });
   const h = $('#rqLog'); if (!h || openReq !== id) return;
-  h.innerHTML = (data || []).map((l) => `<li><time datetime="${l.created_at}">${fmtStamp(l.created_at)}</time><span><b>${RQ[l.status] || esc(l.status)}</b> · ${esc(l.by_email)}${l.note ? `<br>${esc(l.note)}` : ''}</span></li>`).join('');
+  h.innerHTML = (data || []).map((l) => `<li><time datetime="${l.created_at}">${fmtStamp(l.created_at)}</time><span><b>${RQ[l.status] || esc(l.status)}</b> · ${esc(l.by_email)}${l.message ? `<br>To the client: ${esc(l.message)}` : ''}${l.note ? `<br>Note: ${esc(l.note)}` : ''}</span></li>`).join('');
 }
 async function saveRequest(e) {
   e.preventDefault();
-  const b = $('#rqSave'), id = openReq; b.disabled = true; $('#rqErr').textContent = '';
-  const { error } = await sb.rpc('staff_update_request', { p_id: id, p_status: $('#rqStatus').value, p_note: $('#rqNote').value.trim() || null });
+  const b = $('#rqSave'), id = openReq, status = $('#rqStatus').value, note = $('#rqNote').value.trim(), message = $('#rqMsg').value.trim();
+  if (!note && !message && status === requests.find((q) => q.id === id)?.status) { $('#rqErr').textContent = 'Change the status, or write a note or a message.'; return; }
+  b.disabled = true; $('#rqErr').textContent = '';
+  const { error } = await sb.rpc('staff_update_request', { p_id: id, p_status: status, p_note: note || null, p_message: message || null });
   if (error) { b.disabled = false; $('#rqErr').textContent = 'This was not saved. Please try again.'; return; }
   await loadProjects();
 }
 
+/* ---------- notifications ---------- */
+let updates = [], notes = [], seenAt = 0;
+async function loadNotes() {
+  const [up, ev, seen] = await Promise.all([
+    isStaff() ? { data: [] } : sb.rpc('my_updates'),
+    role === 'requests' ? { data: [] } : sb.from('events').select('id,project_id,kind,message,created_at').order('created_at', { ascending: false }).limit(50),
+    sb.from('portal_seen').select('at').order('at', { ascending: false }).limit(1)]);
+  updates = up.data || []; seenAt = seen.data?.[0] ? Date.parse(seen.data[0].at) : 0;
+  const title = (id) => projects.find((p) => p.id === id)?.title || 'Project';
+  const mine = isStaff() ? ['approved', 'changes', 'meeting'] : ['uploaded'];
+  notes = [
+    ...(isStaff() ? requests.filter((q) => q.status === 'new').map((q) => ({ at: q.created_at, head: 'New inquiry: ' + q.service, text: q.name + ' · ' + q.ref, rq: q.id })) : []),
+    ...updates.map((u) => ({ at: u.created_at, head: `${u.service}: ${u.status === 'new' ? 'Received' : RQ[u.status]}`, text: u.message || u.ref, rq: u.request_id })),
+    ...(ev.data || []).filter((e) => mine.includes(e.kind)).map((e) => ({ at: e.created_at, head: title(e.project_id), text: { uploaded: 'A new draft is ready to watch', approved: 'Draft approved', changes: 'Changes requested', meeting: 'Meeting requested' }[e.kind], pj: e.project_id })),
+  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 40);
+  renderBell();
+}
+const unread = (n) => Date.parse(n.at) > seenAt;
+function renderBell() {
+  const n = notes.filter(unread).length;
+  $('#bell').innerHTML = 'Notifications' + (n ? ` <b>${n}<span class="vis"> new</span></b>` : '');
+  document.title = (n ? `(${n}) ` : '') + 'Client portal · Content For You';
+}
+function toggleNotes(open) {
+  const box = $('#notes'); box.hidden = !open; $('#bell').setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  box.innerHTML = notes.map((n, i) => `<button type="button" data-n="${i}" class="${unread(n) ? 'un' : ''}"><b>${esc(n.head)}</b>${esc(n.text)}<br><small>${fmtStamp(n.at)}</small></button>`).join('') || '<p class="muted">Nothing new yet.</p>';
+  box.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => openNote(notes[b.dataset.n])));
+  if (notes.some(unread)) sb.rpc('mark_seen').then(({ data }) => { if (data) { seenAt = Date.parse(data); renderBell(); } });
+}
+async function openNote(n) {
+  toggleNotes(false); requesting = false; panel = ''; sent = '';
+  if (n.rq && isStaff()) { adminMode = true; openReq = n.rq; }
+  else if (n.rq) viewReq = n.rq;
+  else { viewReq = null; current = n.pj; adminMode = false; }
+  await route();
+}
+$('#bell').addEventListener('click', () => toggleNotes($('#notes').hidden));
+document.addEventListener('click', (e) => { if (!$('#notes').hidden && !e.target.closest('.bell')) toggleNotes(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#notes').hidden) { toggleNotes(false); $('#bell').focus(); } });
+/* look for news every minute while the page is open; never redraw a form that is being filled in */
+async function checkNews() {
+  if (!user || document.hidden || !$('#notes').hidden || $('#vApp').hidden) return;
+  const rq = await sb.from('requests').select('*').order('created_at', { ascending: false });
+  if (rq.error || !user) return;
+  requests = rq.data; await loadNotes();
+  if (adminMode) { if (!openReq) renderRequests(); } else { renderMyRequests(); if (viewReq && !requesting) renderMyRequest(); }
+}
+setInterval(checkNews, 60000);
+document.addEventListener('visibilitychange', checkNews);
+
+/* ---------- a client's own requests, step by step ---------- */
+let viewReq = null;
+const myRequests = () => requests.filter((q) => q.user_id === user.id);
+const stepName = (k) => k === 'new' ? 'Received' : RQ[k];
+function renderMyRequests() {
+  const mine = myRequests();
+  $('#myReqs').innerHTML = mine.length ? `<h2>Your requests</h2>` + mine.map((q) => `<button type="button" class="pbtn" data-mine="${q.id}" aria-current="${!requesting && q.id === viewReq}"><b>${esc(q.service)}</b><span class="ref" style="display:block;margin-bottom:8px">${esc(q.ref)}</span><span class="pill rq-${q.status}">${stepName(q.status)}</span></button>`).join('') : '';
+  $('#myReqs').querySelectorAll('[data-mine]').forEach((b) => b.addEventListener('click', () => { viewReq = b.dataset.mine; requesting = false; store.set(''); panel = ''; sent = ''; renderClient(); }));
+}
+function renderMyRequest() {
+  const q = myRequests().find((x) => x.id === viewReq); if (!q) return;
+  const log = updates.filter((u) => u.request_id === q.id), order = ['new', 'progress', 'quoted', 'won'];
+  const closed = q.status === 'closed';
+  const at = closed ? Math.max(0, ...log.map((u) => order.indexOf(u.status))) : order.indexOf(q.status);
+  const when = (k) => k === 'new' ? q.created_at : log.find((u) => u.status === k)?.created_at;
+  const steps = (closed ? [...order.slice(0, at + 1), 'closed'] : order).map((k, i) => {
+    const now = closed ? k === 'closed' : i === at, done = !now && (closed || i < at), d = (now || done) && when(k);
+    return `<li class="${now ? 'on' : done ? 'done' : ''}"${now ? ' aria-current="step"' : ''}><i>${done ? '✓' : i + 1}</i><span>${stepName(k)}${d ? `<br><small class="muted">${fmtStamp(d)}</small>` : ''}</span></li>`;
+  }).join('');
+  $('#pview').innerHTML = `<div style="flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:20px">
+    <div><div class="eyebrow">Inquiry ${esc(q.ref)}</div><h1 style="margin:10px 0 0;font-size:30px;line-height:1.1">${esc(q.service)}</h1></div>
+    <ol class="steps" style="border-top:0;padding-top:0">${steps}</ol>
+    <div style="border-top:1px solid var(--line);padding-top:18px"><h2 class="sec-h" style="margin-bottom:12px">Updates</h2><ol class="hist">${log.map((u) => `<li><time datetime="${u.created_at}">${fmtStamp(u.created_at)}</time><span style="min-width:0;overflow-wrap:anywhere"><b>${stepName(u.status)}</b>${u.message ? `<br><span style="white-space:pre-wrap">${esc(u.message)}</span>` : ''}</span></li>`).join('')}<li><time datetime="${q.created_at}">${fmtStamp(q.created_at)}</time><span>We received your request</span></li></ol></div>
+    <div style="border-top:1px solid var(--line);padding-top:18px"><h2 class="sec-h" style="margin-bottom:12px">Your request</h2><p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.message)}</p></div></div>`;
+}
+
 /* ---------- client view ---------- */
 function renderClient() {
-  $('#plist').innerHTML = projects.map((p) => `<button type="button" class="pbtn" data-id="${p.id}" aria-current="${!requesting && p.id === current}"><b>${esc(p.title)}</b><span class="pill st-${p.status}">${STATUS[p.status]}</span></button>`).join('')
+  $('#plist').innerHTML = projects.map((p) => `<button type="button" class="pbtn" data-id="${p.id}" aria-current="${!requesting && !viewReq && p.id === current}"><b>${esc(p.title)}</b><span class="pill st-${p.status}">${STATUS[p.status]}</span></button>`).join('')
     || '<p class="muted" style="margin:0">No projects yet.</p>';
-  $('#plist').querySelectorAll('.pbtn').forEach((b) => b.addEventListener('click', () => { current = b.dataset.id; panel = ''; sent = ''; requesting = false; store.set(''); renderClient(); }));
+  $('#plist').querySelectorAll('.pbtn').forEach((b) => b.addEventListener('click', () => { current = b.dataset.id; panel = ''; sent = ''; requesting = false; viewReq = null; store.set(''); renderClient(); }));
   const p = projects.find((x) => x.id === current);
   $('#newReq').hidden = requesting;
-  const mine = requests.filter((q) => q.user_id === user.id);
-  $('#myReqs').innerHTML = mine.length ? `<h2>Your requests</h2>` + mine.map((q) => `<div class="pbtn" style="cursor:default"><b>${esc(q.service)}</b><span class="ref" style="display:block;margin-bottom:8px">${esc(q.ref)}</span><span class="pill rq-${q.status}">${q.status === 'new' ? 'Received' : RQ[q.status]}</span></div>`).join('') : '';
+  if (!p && !viewReq) viewReq = myRequests()[0]?.id || null;
+  renderMyRequests();
   if (requesting) { renderRequest(); return; }
+  if (viewReq && myRequests().some((q) => q.id === viewReq)) { renderMyRequest(); return; }
   if (!p) {
     $('#pview').innerHTML = `<div class="empty"><h1 style="font-size:28px;margin-bottom:8px">No videos for ${esc(user.email)} yet</h1><p class="muted" style="margin:0">Want to start a project? <a href="#" id="startReq">Send us a request</a>. When your draft is ready we share it with this email. Signed in with the wrong account? <a href="#" id="switchAcc">Sign in with another account</a>.</p></div>`;
     $('#startReq').addEventListener('click', (e) => { e.preventDefault(); openRequest(); });
-    $('#switchAcc').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut(); location.replace(PORTAL_URL); });
+    $('#switchAcc').addEventListener('click', async (e) => { e.preventDefault(); await sb.auth.signOut({ scope: 'local' }); location.replace(PORTAL_URL); });
     return;
   }
   renderProject(p);
