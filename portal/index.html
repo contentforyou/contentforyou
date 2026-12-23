@@ -47,6 +47,8 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;margin:0}
 textarea.fld{resize:vertical}
 .pill{display:inline-flex;font:600 12px/1 var(--body);border-radius:999px;padding:6px 10px}
 .st-review{background:#FFE4DA;color:#8A2A0E}.st-approved{background:#DCEFE3;color:#1C5B33}.st-changes{background:#E4E6F7;color:#2B3279}.st-meeting{background:#FFF1C9;color:#6B4E00}
+.rq-new{background:#FFE4DA;color:#8A2A0E}.rq-progress{background:#FFF1C9;color:#6B4E00}.rq-quoted{background:#E4E6F7;color:#2B3279}.rq-won{background:#DCEFE3;color:#1C5B33}.rq-closed{background:#E6E4EC;color:#4F4B60}
+.ref{font:500 13px/1.4 var(--mono);white-space:nowrap}
 .err{color:#B3261E;font-size:14px;margin:0}
 .ok{background:#DCEFE3;color:#1C5B33;border-radius:18px;padding:16px 20px;font-weight:600}
 .muted{color:var(--muted)}
@@ -91,7 +93,7 @@ textarea.fld{resize:vertical}
 .steps li.done{color:var(--text)}.steps li.done i{background:#DCEFE3;color:#1C5B33;border-color:transparent}
 .prev{max-width:240px}
 .prev canvas{width:100%;border-radius:14px;background:var(--ink);display:block}
-.tw{overflow-x:auto}
+.tw{overflow-x:auto;position:relative}
 .t{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;font-size:14px}
 .t th,.t td{text-align:left;padding:14px 12px;border-bottom:1px solid rgba(21,19,31,.1);vertical-align:middle}
 .t thead th{font:500 11px/1.2 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
@@ -175,13 +177,23 @@ textarea.fld{resize:vertical}
 
   <!-- client view -->
   <main class="wrap main" id="vClient" hidden>
-    <nav class="plist" aria-label="Your projects"><h2>Your projects</h2><div id="plist" style="display:flex;flex-direction:column;gap:10px"></div><button type="button" class="btn pri" id="newReq">New request</button></nav>
+    <nav class="plist" aria-label="Your projects"><h2>Your projects</h2><div id="plist" style="display:flex;flex-direction:column;gap:10px"></div><button type="button" class="btn pri" id="newReq">New request</button><div id="myReqs" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"></div></nav>
     <section class="card pview" id="pview" aria-live="polite"></section>
   </main>
 
   <!-- admin view -->
   <main class="wrap amain" id="vAdmin" hidden>
-    <section class="card" style="display:flex;flex-direction:column;gap:20px">
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
+        <h1 style="font-size:28px;line-height:1.1">Client inquiries</h1>
+        <div><label class="vis" for="rqFilter">Show</label><select id="rqFilter" class="fld" style="width:auto"><option value="open">Open</option><option value="">All</option></select></div>
+      </div>
+      <div class="tw"><table class="t">
+        <thead><tr><th scope="col" style="width:20%">Inquiry ID</th><th scope="col" style="width:26%">Client</th><th scope="col" style="width:20%">Needs</th><th scope="col" style="width:14%">Status</th><th scope="col" style="width:12%">Received</th><th scope="col" style="width:8%"><span class="vis">Actions</span></th></tr></thead>
+        <tbody id="rqtable"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+      </table></div>
+    </section>
+    <section class="card" data-full style="display:flex;flex-direction:column;gap:20px">
       <div>
         <h1 style="font-size:28px;line-height:1.1;margin-bottom:6px">Send a new draft</h1>
         <p class="muted" style="margin:0;font-size:15px">The video gets the client's name, email and date burned in, is saved at 720p to Google Drive, and is shared with that email only. Viewers can't download it. Keep this tab open while it works.</p>
@@ -220,14 +232,14 @@ textarea.fld{resize:vertical}
         <li data-s="save"><i>5</i>Add to the portal</li>
       </ol>
     </section>
-    <section class="card">
+    <section class="card" data-full>
       <h2 style="font-size:22px;margin-bottom:14px">Projects</h2>
       <div class="tw"><table class="t">
         <thead><tr><th scope="col" style="width:22%">Client</th><th scope="col" style="width:22%">Project</th><th scope="col" style="width:8%">Draft</th><th scope="col" style="width:20%">Status</th><th scope="col" style="width:13%">Updated</th><th scope="col" style="width:15%"><span class="vis">Actions</span></th></tr></thead>
         <tbody id="ptable"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
       </table></div>
     </section>
-    <section class="card">
+    <section class="card" data-full>
       <h2 style="font-size:22px;margin-bottom:6px">Customers</h2>
       <p class="muted" style="margin:0 0 14px;font-size:14px">Everyone who has signed in to the portal with Google.</p>
       <div class="tw"><table class="t">
@@ -286,11 +298,17 @@ const usedCode = (session) => {
     return (JSON.parse(atob(b)).amr || []).some((m) => (m.method || m) === 'otp');
   } catch (e) { return false; }
 };
-function applySession(session) {
+async function applySession(session) {
   const full = session && usedCode(session) ? session.user : null;
   const wait = session && !full ? session.user : null;
   if ((full && full.id) === (user && user.id) && (wait && wait.id) === (pending && pending.id)) { if (!full && !wait) route(); return; }
-  user = full; pending = wait; adminMode = isAdmin(); route();
+  user = full; pending = wait; role = null; requests = [];
+  if (full) {
+    const { data, error } = await sb.rpc('my_role');
+    if (user !== full) return;   // signed out or changed account meanwhile
+    role = error ? null : data;
+  }
+  adminMode = isStaff(); route();
   if (pending) startCode();
 }
 /* setTimeout: Supabase calls must not run inside this callback */
@@ -326,7 +344,10 @@ $('#cForm').addEventListener('submit', async (e) => {
   if (error || !data.session) { $('#codeErr').textContent = 'That code is wrong or has expired. Check it, or send a new one.'; $('#cCode').select(); return; }
   clearInterval(tick); applySession(data.session);
 });
-const isAdmin = () => !!user && (user.email || '').toLowerCase() === ADMIN_EMAIL;
+/* 'admin' = everything, 'requests' = client inquiries only. The database decides and enforces it; this only shows the right screens. */
+let role = null;
+const isAdmin = () => !!user && role === 'admin';
+const isStaff = () => !!user && !!role;
 
 /* ---------- account details: asked once, kept with the client's own account ---------- */
 const profile = () => user?.user_metadata?.cfy_profile || null;
@@ -361,12 +382,13 @@ $('#cdForm').addEventListener('submit', async (e) => {
 });
 
 async function route() {
-  const setup = !!user && !isAdmin() && !profile();
+  const setup = !!user && !isStaff() && !profile();
   $('#vLogin').hidden = !!(user || pending); $('#vCode').hidden = !pending; $('#vProfile').hidden = !setup; $('#vApp').hidden = !user || setup;
   if (!user) return;
   if (setup) { showProfile(); return; }
   $('#whoEmail').textContent = user.email;
   $('#toggleAdmin').hidden = !isAdmin();
+  document.querySelectorAll('[data-full]').forEach((x) => { x.hidden = !isAdmin(); });
   $('#toggleAdmin').textContent = adminMode ? 'Client view' : 'Admin';
   $('#hdr').classList.toggle('adm', adminMode);
   $('#hdrTag').textContent = adminMode ? 'Admin' : 'Client portal';
@@ -378,7 +400,49 @@ async function route() {
 async function loadProjects() {
   const { data, error } = await sb.from('projects').select('*').order('updated_at', { ascending: false });
   projects = error ? [] : data;
-  if (adminMode) { await loadCustomers(); renderAdmin(); } else { if (!current || !projects.find((p) => p.id === current)) current = projects[0]?.id || null; renderClient(); }
+  const rq = await sb.from('requests').select('*').order('created_at', { ascending: false });
+  requests = rq.error ? [] : rq.data; reqErr = rq.error ? 'Could not load the inquiries. Please reload the page.' : '';
+  if (adminMode) { renderRequests(); if (isAdmin()) { await loadCustomers(); renderAdmin(); } } else { if (!current || !projects.find((p) => p.id === current)) current = projects[0]?.id || null; renderClient(); }
+}
+
+/* ---------- inquiries, admin side ---------- */
+const RQ = { new: 'New', progress: 'In progress', quoted: 'Quote sent', won: 'Accepted', closed: 'Closed' };
+let requests = [], reqErr = '', openReq = null;
+$('#rqFilter').addEventListener('change', () => { openReq = null; renderRequests(); });
+function renderRequests() {
+  const all = $('#rqFilter').value === '';
+  const list = requests.filter((q) => all || q.id === openReq || !['won', 'closed'].includes(q.status));
+  $('#rqtable').innerHTML = reqErr ? `<tr><td colspan="6" class="err">${esc(reqErr)}</td></tr>` : list.map((q) => `<tr><th scope="row"><span class="ref">${esc(q.ref)}</span></th><td>${esc(q.name)}<small>${esc(q.email)}</small></td><td>${esc(q.service)}</td><td><span class="pill rq-${q.status}">${RQ[q.status]}</span></td><td class="muted">${fmtStamp(q.created_at)}</td><td class="ract"><button type="button" class="btn out sm" data-rq="${q.id}" aria-expanded="${q.id === openReq}" aria-label="${q.id === openReq ? 'Close' : 'Open'} ${esc(q.ref)}">${q.id === openReq ? 'Close' : 'Open'}</button></td></tr>`
+    + (q.id === openReq ? `<tr><td colspan="6">${requestPanel(q)}</td></tr>` : '')).join('') || `<tr><td colspan="6" class="muted">${all ? 'No inquiries yet.' : 'No open inquiries.'}</td></tr>`;
+  $('#rqtable').querySelectorAll('[data-rq]').forEach((b) => b.addEventListener('click', () => { openReq = openReq === b.dataset.rq ? null : b.dataset.rq; renderRequests(); const n = $(`[data-rq="${b.dataset.rq}"]`); if (n) n.focus(); }));
+  const f = $('#rqForm'); if (f) { f.addEventListener('submit', saveRequest); loadLog(openReq); }
+}
+function requestPanel(q) {
+  const wa = (q.phone || '').replace(/\D/g, '');
+  const mail = `mailto:${encodeURIComponent(q.email)}?subject=${encodeURIComponent('Your request ' + q.ref + ' · Content For You')}`;
+  return `<div class="panel">
+    <p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.message)}</p>
+    <p class="muted" style="margin:0;font-size:14px">${[q.phone, q.country, q.abn && 'ABN ' + q.abn].filter(Boolean).map(esc).join(' · ')}</p>
+    <div class="acts"><a class="btn out sm" href="${mail}">Reply by email</a>${wa.length > 6 ? `<a class="btn out sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+    <form id="rqForm" class="row2" style="align-items:flex-end">
+      <div style="flex:0 1 190px"><label class="lbl" for="rqStatus">Status (the client sees this)</label><select id="rqStatus" class="fld">${Object.entries(RQ).map(([k, v]) => `<option value="${k}"${k === q.status ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div style="flex:3 1 260px"><label class="lbl" for="rqNote">Note (only admins see this)</label><input id="rqNote" class="fld" type="text" maxlength="4000" autocomplete="off"></div>
+      <button type="submit" class="btn dark" id="rqSave">Save</button>
+    </form>
+    <p class="err" id="rqErr" role="alert"></p>
+    <ol class="hist" id="rqLog"></ol></div>`;
+}
+async function loadLog(id) {
+  const { data } = await sb.from('request_log').select('*').eq('request_id', id).order('created_at', { ascending: false });
+  const h = $('#rqLog'); if (!h || openReq !== id) return;
+  h.innerHTML = (data || []).map((l) => `<li><time datetime="${l.created_at}">${fmtStamp(l.created_at)}</time><span><b>${RQ[l.status] || esc(l.status)}</b> · ${esc(l.by_email)}${l.note ? `<br>${esc(l.note)}` : ''}</span></li>`).join('');
+}
+async function saveRequest(e) {
+  e.preventDefault();
+  const b = $('#rqSave'), id = openReq; b.disabled = true; $('#rqErr').textContent = '';
+  const { error } = await sb.rpc('staff_update_request', { p_id: id, p_status: $('#rqStatus').value, p_note: $('#rqNote').value.trim() || null });
+  if (error) { b.disabled = false; $('#rqErr').textContent = 'This was not saved. Please try again.'; return; }
+  await loadProjects();
 }
 
 /* ---------- client view ---------- */
@@ -388,6 +452,8 @@ function renderClient() {
   $('#plist').querySelectorAll('.pbtn').forEach((b) => b.addEventListener('click', () => { current = b.dataset.id; panel = ''; sent = ''; requesting = false; store.set(''); renderClient(); }));
   const p = projects.find((x) => x.id === current);
   $('#newReq').hidden = requesting;
+  const mine = requests.filter((q) => q.user_id === user.id);
+  $('#myReqs').innerHTML = mine.length ? `<h2>Your requests</h2>` + mine.map((q) => `<div class="pbtn" style="cursor:default"><b>${esc(q.service)}</b><span class="ref" style="display:block;margin-bottom:8px">${esc(q.ref)}</span><span class="pill rq-${q.status}">${q.status === 'new' ? 'Received' : RQ[q.status]}</span></div>`).join('') : '';
   if (requesting) { renderRequest(); return; }
   if (!p) {
     $('#pview').innerHTML = `<div class="empty"><h1 style="font-size:28px;margin-bottom:8px">No videos for ${esc(user.email)} yet</h1><p class="muted" style="margin:0">Want to start a project? <a href="#" id="startReq">Send us a request</a>. When your draft is ready we share it with this email. Signed in with the wrong account? <a href="#" id="switchAcc">Sign in with another account</a>.</p></div>`;
@@ -424,17 +490,16 @@ async function sendRequest(e) {
   const miss = !name ? ['#rName', 'Please enter your name.'] : !need ? ['#rNeed', 'Please choose what you need.'] : !msg ? ['#rMsg', 'Please tell us about the project.'] : null;
   if (miss) { err.textContent = miss[1]; $(miss[0]).focus(); return; }
   err.textContent = ''; btn.disabled = true; btn.textContent = 'Sending…';
-  try {
-    const res = await fetch(NOTIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ _subject: `Portal: New request · ${need} · ${name}`, _template: 'table', name, email: user.email, Phone: $('#rPhone').value.trim() || '-', Country: profile()?.country || '-', ABN: profile()?.abn || '-', Service: need, Request: msg }) });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok || String(j.success) === 'false') throw new Error('not sent');
-  } catch (x) {
+  const phone = $('#rPhone').value.trim(), pr = profile() || {};
+  const { data: ref, error } = await sb.rpc('submit_request', { p_name: name, p_phone: phone, p_country: pr.country || '', p_abn: pr.abn || '', p_service: need, p_message: msg });
+  if (error || !ref) {
     btn.disabled = false; btn.textContent = 'Send request';
     err.textContent = `Your request did not send. Please try again, or email ${ADMIN_EMAIL}.`; return;
   }
-  requesting = false; store.set(''); renderClient();
-  $('#pview').innerHTML = `<div class="empty" role="status"><h1 style="font-size:28px;margin-bottom:8px">Thank you. We have your request.</h1><p class="muted" style="margin:0">We will reply with a quote to ${esc(user.email)}.</p></div>`;
+  fetch(NOTIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ _subject: `Portal: New request ${ref} · ${need} · ${name}`, _template: 'table', 'Inquiry ID': ref, name, email: user.email, Phone: phone || '-', Country: pr.country || '-', ABN: pr.abn || '-', Service: need, Request: msg, Portal: PORTAL_URL }) }).catch(() => {});
+  requesting = false; store.set(''); await loadProjects();
+  $('#pview').innerHTML = `<div class="empty" role="status"><h1 style="font-size:28px;margin-bottom:8px">Thank you. We have your request.</h1><p style="margin:0 0 8px">Your inquiry ID is <b class="ref" style="font-size:16px">${esc(ref)}</b></p><p class="muted" style="margin:0">We will reply with a quote to ${esc(user.email)}.</p></div>`;
 }
 
 async function renderProject(p) {
